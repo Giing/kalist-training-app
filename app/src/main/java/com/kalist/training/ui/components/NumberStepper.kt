@@ -78,3 +78,48 @@ private fun StepButton(compact: Boolean, onClick: () -> Unit, enabled: Boolean, 
     if (compact) OutlinedIconButton(onClick = onClick, enabled = enabled, modifier = modifier) { content() }
     else FilledTonalIconButton(onClick = onClick, enabled = enabled, modifier = modifier) { content() }
 }
+
+/** Stepper for kg (decimal steps such as 2.5). [prefix] is "+" for extra load on bodyweight exercises. */
+@Composable
+fun WeightStepper(
+    value: Double,
+    onValueChange: (Double) -> Unit,
+    label: String,
+    step: Double,
+    modifier: Modifier = Modifier,
+    prefix: String = "",
+    max: Double = 500.0,
+    compact: Boolean = false,
+    valueStyle: TextStyle? = null,
+) {
+    val buttonSize = if (compact) 48.dp else 64.dp
+    val iconSize = if (compact) 24.dp else 32.dp
+    val style = valueStyle ?: if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium
+    val display = prefix + formatKgNumber(value) + " " + stringResource(R.string.unit_kg)
+    fun round(v: Double) = (Math.round(v * 100) / 100.0).coerceIn(0.0, max)
+    Row(
+        modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 16.dp),
+    ) {
+        val decreaseLabel = stringResource(R.string.cd_decrease, label)
+        val increaseLabel = stringResource(R.string.cd_increase, label)
+        StepButton(compact, { onValueChange(round(value - step)) }, value > 0.0, Modifier.size(buttonSize).semantics { contentDescription = decreaseLabel }) {
+            Icon(Icons.Filled.Remove, null, Modifier.size(iconSize))
+        }
+        Text(
+            text = display,
+            style = style,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .widthIn(min = if (compact) 88.dp else 140.dp)
+                .semantics {
+                    contentDescription = label
+                    stateDescription = display
+                },
+        )
+        StepButton(compact, { onValueChange(round(value + step)) }, value < max, Modifier.size(buttonSize).semantics { contentDescription = increaseLabel }) {
+            Icon(Icons.Filled.Add, null, Modifier.size(iconSize))
+        }
+    }
+}

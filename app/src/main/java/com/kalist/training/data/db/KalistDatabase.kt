@@ -8,7 +8,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Exercise::class, Template::class, TemplateExercise::class, Session::class, SessionExercise::class, SetLog::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -30,6 +30,33 @@ abstract class KalistDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+        /** Gym training: weights, warm-ups, AMRAP, supersets, rotations per kind, deload. Additive only. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE exercise ADD COLUMN loadType TEXT NOT NULL DEFAULT 'BODYWEIGHT'")
+                db.execSQL("ALTER TABLE exercise ADD COLUMN muscleGroup TEXT NOT NULL DEFAULT 'OTHER'")
+                db.execSQL("ALTER TABLE template ADD COLUMN kind TEXT NOT NULL DEFAULT 'CALISTHENICS'")
+                db.execSQL("ALTER TABLE template ADD COLUMN structure TEXT NOT NULL DEFAULT 'CIRCUIT'")
+                db.execSQL("ALTER TABLE template ADD COLUMN amrapMinutes INTEGER NOT NULL DEFAULT 12")
+                db.execSQL("ALTER TABLE template_exercise ADD COLUMN targetWeight REAL")
+                db.execSQL("ALTER TABLE template_exercise ADD COLUMN lastSetAmrap INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE template_exercise ADD COLUMN supersetWithNext INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE session ADD COLUMN kindSnapshot TEXT NOT NULL DEFAULT 'CALISTHENICS'")
+                db.execSQL("ALTER TABLE session ADD COLUMN structureSnapshot TEXT NOT NULL DEFAULT 'CIRCUIT'")
+                db.execSQL("ALTER TABLE session ADD COLUMN amrapSecondsSnapshot INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE session ADD COLUMN timerEndsAt INTEGER")
+                db.execSQL("ALTER TABLE session ADD COLUMN deload INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE session_exercise ADD COLUMN targetWeightSnapshot REAL")
+                db.execSQL("ALTER TABLE session_exercise ADD COLUMN lastSetAmrapSnapshot INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE session_exercise ADD COLUMN supersetWithNextSnapshot INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE set_log ADD COLUMN weight REAL")
+                db.execSQL("ALTER TABLE set_log ADD COLUMN warmup INTEGER NOT NULL DEFAULT 0")
+                // Warm-up and work sets are numbered separately: widen the unique index.
+                db.execSQL("DROP INDEX IF EXISTS index_set_log_sessionExerciseId_setIndex")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_set_log_sessionExerciseId_warmup_setIndex ON set_log (sessionExerciseId, warmup, setIndex)")
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
     }
 }

@@ -66,8 +66,11 @@ interface SessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSet(log: SetLog): Long
 
-    @Query("DELETE FROM set_log WHERE sessionExerciseId = :sessionExerciseId AND setIndex = :setIndex")
-    suspend fun deleteSet(sessionExerciseId: Long, setIndex: Int)
+    @Query("DELETE FROM set_log WHERE sessionExerciseId = :sessionExerciseId AND setIndex = :setIndex AND warmup = :warmup")
+    suspend fun deleteSet(sessionExerciseId: Long, setIndex: Int, warmup: Boolean = false)
+
+    @Query("UPDATE session SET timerEndsAt = :endsAt WHERE id = :id")
+    suspend fun updateTimer(id: Long, endsAt: Instant?)
 
     @Query("SELECT * FROM session_exercise")
     suspend fun getAllExercises(): List<SessionExercise>
@@ -90,34 +93,49 @@ interface SessionDao {
         SELECT se.* FROM session_exercise se
         JOIN session s ON s.id = se.sessionId
         WHERE se.exerciseId = :exerciseId AND s.status = 'COMPLETED' AND s.id != :excludeSessionId
-          AND EXISTS(SELECT 1 FROM set_log sl WHERE sl.sessionExerciseId = se.id)
+          AND EXISTS(SELECT 1 FROM set_log sl WHERE sl.sessionExerciseId = se.id AND sl.warmup = 0)
         ORDER BY s.date DESC, s.finishedAt DESC, se.id DESC
         LIMIT 1
         """
     )
     suspend fun previous(exerciseId: Long, excludeSessionId: Long = -1): SessionExerciseWithLogs?
 
-    /** Best single set ever (earliest date that reached it) across completed sessions. */
+    /** Work sets of an exercise in completed sessions (records are computed from them), oldest first. */
     @Query(
         """
-        SELECT sl.value AS value, s.date AS date FROM set_log sl
+        SELECT s.id AS sessionId, s.date AS date, se.variant AS variant, sl.setIndex AS setIndex, sl.value AS value, sl.weight AS weight
+        FROM set_log sl
         JOIN session_exercise se ON se.id = sl.sessionExerciseId
         JOIN session s ON s.id = se.sessionId
-        WHERE se.exerciseId = :exerciseId AND s.status = 'COMPLETED' AND s.id != :excludeSessionId
-        ORDER BY sl.value DESC, s.date ASC
-        LIMIT 1
+        WHERE se.exerciseId = :exerciseId AND s.status = 'COMPLETED' AND s.id != :excludeSessionId AND sl.warmup = 0
+        ORDER BY s.date ASC, s.id ASC, sl.setIndex ASC
         """
     )
-    suspend fun best(exerciseId: Long, excludeSessionId: Long = -1): BestSet?
+    suspend fun workSets(exerciseId: Long, excludeSessionId: Long = -1): List<ExerciseSetRow>
+
+    /** Work sets of completed sessions between two dates, for volume and deload detection. */
+    @Query(
+        """
+        SELECT s.id AS sessionId, s.date AS date, e.id AS exerciseId, e.muscleGroup AS muscleGroup, e.loadType AS loadType,
+               e.targetType AS targetType, s.kindSnapshot AS kind, s.deload AS deload, sl.value AS value, sl.weight AS weight
+        FROM set_log sl
+        JOIN session_exercise se ON se.id = sl.sessionExerciseId
+        JOIN session s ON s.id = se.sessionId
+        JOIN exercise e ON e.id = se.exerciseId
+        WHERE s.status = 'COMPLETED' AND sl.warmup = 0 AND s.date BETWEEN :from AND :to
+        ORDER BY s.date ASC, s.id ASC
+        """
+    )
+    fun observeWorkSets(from: LocalDate, to: LocalDate): Flow<List<WorkSetRow>>
 
     /** Every logged set of an exercise in completed sessions, oldest first. */
     @Query(
         """
-        SELECT s.id AS sessionId, s.date AS date, se.variant AS variant, sl.setIndex AS setIndex, sl.value AS value
+        SELECT s.id AS sessionId, s.date AS date, se.variant AS variant, sl.setIndex AS setIndex, sl.value AS value, sl.weight AS weight
         FROM set_log sl
         JOIN session_exercise se ON se.id = sl.sessionExerciseId
         JOIN session s ON s.id = se.sessionId
-        WHERE se.exerciseId = :exerciseId AND s.status = 'COMPLETED'
+        WHERE se.exerciseId = :exerciseId AND s.status = 'COMPLETED' AND sl.warmup = 0
         ORDER BY s.date ASC, s.id ASC, sl.setIndex ASC
         """
     )

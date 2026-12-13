@@ -30,7 +30,8 @@ import com.kalist.training.data.db.TargetType
 import com.kalist.training.ui.components.BackButton
 import com.kalist.training.ui.components.EmptyState
 import com.kalist.training.ui.components.formatDuration
-import com.kalist.training.ui.components.formatSets
+import com.kalist.training.ui.components.formatSetsWithWeights
+import com.kalist.training.ui.components.formatKgNumber
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -56,7 +57,14 @@ fun ExerciseHistoryScreen(
             return@Scaffold
         }
         val type = ui.exercise.targetType
-        val format: (Int) -> String = { if (type == TargetType.TIME) formatDuration(it) else "$it" }
+        val kg = stringResource(R.string.unit_kg)
+        val format: (Double) -> String = {
+            when {
+                ui.byWeight -> formatKgNumber(it) + " " + kg
+                type == TargetType.TIME -> formatDuration(it.toInt())
+                else -> "${it.toInt()}"
+            }
+        }
         val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
@@ -66,10 +74,10 @@ fun ExerciseHistoryScreen(
             item {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.history_chart_title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(if (ui.byWeight) R.string.history_chart_title_weight else R.string.history_chart_title), style = MaterialTheme.typography.titleMedium)
                         ui.allTimeBest?.let {
                             Text(
-                                stringResource(R.string.history_all_time_best, format(it.best), it.date.format(dateFormat)),
+                                stringResource(R.string.history_all_time_best, format(it.chartValue), it.date.format(dateFormat)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -81,7 +89,7 @@ fun ExerciseHistoryScreen(
                                 formatValue = format,
                                 description = stringResource(
                                     R.string.cd_history_chart, ui.entries.size,
-                                    format(ui.entries.first().best), format(latest.best), format(ui.allTimeBest!!.best),
+                                    format(ui.entries.first().chartValue), format(latest.chartValue), format(ui.allTimeBest!!.chartValue),
                                 ),
                             )
                         } else {
@@ -95,12 +103,12 @@ fun ExerciseHistoryScreen(
                 Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Row {
                         Text(entry.date.format(dateFormat), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Text(formatSets(entry.values, type), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                        Text(formatSetsWithWeights(entry.values, entry.weights, type, ui.exercise.loadType), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                     }
                     val details = listOfNotNull(
                         entry.variant,
-                        stringResource(R.string.summary_best_set, format(entry.best)),
-                        stringResource(R.string.summary_total, format(entry.total)),
+                        stringResource(R.string.summary_best_set, format(entry.chartValue)),
+                        stringResource(R.string.summary_total, if (type == TargetType.TIME) formatDuration(entry.total) else "${entry.total}"),
                     ).joinToString(" · ")
                     Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     HorizontalDivider(Modifier.padding(top = 8.dp))

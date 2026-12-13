@@ -115,11 +115,17 @@ private fun TemplateCard(summary: TemplateSummary, onClick: () -> Unit, onDuplic
                     if (t.inRotation) Icon(Icons.Outlined.Sync, stringResource(R.string.template_in_rotation), Modifier.padding(start = 2.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(
-                    listOf(
-                        pluralStringResource(R.plurals.exercise_count, summary.exerciseCount, summary.exerciseCount),
-                        pluralStringResource(R.plurals.round_count, t.rounds, t.rounds),
-                        stringResource(R.string.template_rest_value, formatDuration(t.restSeconds)),
-                    ).joinToString(" · "),
+                    buildList {
+                        add(com.kalist.training.ui.components.kindLabel(t.kind))
+                        add(com.kalist.training.ui.components.structureLabel(t.structure))
+                        add(pluralStringResource(R.plurals.exercise_count, summary.exerciseCount, summary.exerciseCount))
+                        if (t.structure == com.kalist.training.data.db.SessionStructure.AMRAP) {
+                            add(stringResource(R.string.template_amrap_minutes_value, t.amrapMinutes))
+                        } else {
+                            if (t.structure == com.kalist.training.data.db.SessionStructure.CIRCUIT) add(pluralStringResource(R.plurals.round_count, t.rounds, t.rounds))
+                            add(stringResource(R.string.template_rest_value, formatDuration(t.restSeconds)))
+                        }
+                    }.joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

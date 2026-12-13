@@ -41,18 +41,18 @@ import javax.inject.Inject
 private const val TIMEOUT = 10_000L
 
 /** Runs what coroutines posted to the main looper (Robolectric's looper is paused between checks). */
-private fun idleMain() {
+internal fun idleMain() {
     val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
     repeat(50) { if (!looper.isIdle) looper.runOneTask() }
 }
 
-private fun ComposeTestRule.waitForDb(condition: () -> Boolean) =
+internal fun ComposeTestRule.waitForDb(condition: () -> Boolean) =
     waitUntil(TIMEOUT) { idleMain(); condition() }
 
-private fun ComposeTestRule.waitForText(text: String, substring: Boolean = false) =
+internal fun ComposeTestRule.waitForText(text: String, substring: Boolean = false) =
     waitUntil(TIMEOUT) { idleMain(); onAllNodesWithText(text, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
-private fun ComposeTestRule.waitForDescription(text: String) =
+internal fun ComposeTestRule.waitForDescription(text: String) =
     waitUntil(TIMEOUT) { idleMain(); onAllNodes(hasContentDescription(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
 @HiltAndroidTest
@@ -78,7 +78,7 @@ class EndToEndTest {
 
         // 1. Create a TIME exercise
         compose.onNodeWithText("Exercises").performClick()
-        compose.waitForText("Push-ups")
+        compose.waitForText("Bench press")
         compose.screenshot("02-exercises")
         compose.onNodeWithText("New exercise", useUnmergedTree = true).performClick()
         compose.onNode(hasText("Name") and hasSetTextAction()).performTextInput("Wall sit")
@@ -86,8 +86,8 @@ class EndToEndTest {
         compose.screenshot("03-exercise-editor")
         compose.onAllNodesWithText("Save").onLast().performScrollTo().performClick()
         compose.waitForDb { runBlocking { exercises.observeAll().first().any { it.name == "Wall sit" } } }
-        compose.waitForText("Push-ups")
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Wall sit"))
+        compose.waitForText("Bench press")
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Wall sit"))
         compose.waitForText("Wall sit")
 
         // 2. Create a template using it
@@ -98,7 +98,7 @@ class EndToEndTest {
         compose.onNode(hasText("Name") and hasSetTextAction()).performTextInput("Hotel")
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Add exercise"))
         compose.onNodeWithText("Add exercise").performClick()
-        compose.waitForText("Push-ups")
+        compose.waitForText("Bench press")
         compose.onAllNodes(hasScrollAction()).onLast().performScrollToNode(hasText("Wall sit"))
         compose.onNodeWithText("Wall sit").performClick()
         compose.waitForText("3 × 20–30 s")

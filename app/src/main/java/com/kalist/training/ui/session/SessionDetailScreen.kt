@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -50,7 +52,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kalist.training.R
+import com.kalist.training.data.db.LoadType
 import com.kalist.training.data.db.TargetType
+import com.kalist.training.ui.components.WeightStepper
+import com.kalist.training.ui.components.formatKgNumber
+import com.kalist.training.ui.components.formatSetValue
+import com.kalist.training.ui.components.formatWorkSets
 import com.kalist.training.ui.components.BackButton
 import com.kalist.training.ui.components.ConfirmDialog
 import com.kalist.training.ui.components.NumberStepper
@@ -106,6 +113,12 @@ fun SessionDetailScreen(
                         }
                     }
                     Text(parts.joinToString(" · "), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    s.amrapScore?.let {
+                        Text(pluralStringResource(R.plurals.amrap_score, it.rounds, it.rounds, it.extraReps), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                    }
+                    if (session.deload) Text(stringResource(R.string.deload_badge), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                    val volume = s.exercises.mapNotNull { it.volumeKg }.sum()
+                    if (volume > 0) Text(stringResource(R.string.summary_volume, formatKgNumber(volume)), style = MaterialTheme.typography.bodyMedium)
                     if (s.personalBests > 0) {
                         AssistChip(
                             onClick = {},
@@ -191,39 +204,62 @@ private fun ExerciseSummaryCard(ex: ExerciseSummary, editing: Boolean, viewModel
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                val weighted = e.exercise.loadType == LoadType.EXTERNAL || e.sortedLogs.any { (it.weight ?: 0.0) > 0 }
                 e.sortedLogs.forEach { log ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.summary_set_n, log.setIndex), Modifier.weight(1f))
-                        NumberStepper(
-                            value = log.value,
-                            onValueChange = { viewModel.setValue(se.id, log.setIndex, it) },
-                            label = stringResource(R.string.summary_set_n, log.setIndex),
-                            range = 0..3600,
-                            step = if (type == TargetType.TIME) 5 else 1,
-                            compact = true,
-                        )
-                        IconButton(onClick = { viewModel.removeSet(se.id, log.setIndex) }) {
-                            Icon(Icons.Filled.Close, stringResource(R.string.cd_remove_set, log.setIndex))
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.summary_set_n, log.setIndex), Modifier.weight(1f))
+                            NumberStepper(
+                                value = log.value,
+                                onValueChange = { viewModel.setValue(se.id, log.setIndex, it, log.weight) },
+                                label = stringResource(R.string.summary_set_n, log.setIndex),
+                                range = 0..3600,
+                                step = if (type == TargetType.TIME) 5 else 1,
+                                compact = true,
+                            )
+                            IconButton(onClick = { viewModel.removeSet(se.id, log.setIndex) }) {
+                                Icon(Icons.Filled.Close, stringResource(R.string.cd_remove_set, log.setIndex))
+                            }
+                        }
+                        if (weighted) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            WeightStepper(
+                                log.weight ?: 0.0, { viewModel.setValue(se.id, log.setIndex, log.value, it) },
+                                stringResource(R.string.session_weight), 2.5,
+                                prefix = if (e.exercise.loadType == LoadType.BODYWEIGHT) "+" else "", compact = true,
+                            )
+                            Spacer(Modifier.width(48.dp))
                         }
                     }
                 }
                 TextButton(onClick = {
-                    val next = (e.logs.maxOfOrNull { it.setIndex } ?: 0) + 1
-                    viewModel.setValue(se.id, next, e.sortedLogs.lastOrNull()?.value ?: se.targetMinSnapshot)
+                    val next = (e.sortedLogs.maxOfOrNull { it.setIndex } ?: 0) + 1
+                    val last = e.sortedLogs.lastOrNull()
+                    viewModel.setValue(se.id, next, last?.value ?: se.targetMinSnapshot, last?.weight ?: se.targetWeightSnapshot)
                 }) {
                     Icon(Icons.Filled.Add, null)
                     Text(stringResource(R.string.summary_add_set))
                 }
             } else {
                 se.variant?.let { Text(stringResource(R.string.summary_variant, it), style = MaterialTheme.typography.bodyMedium) }
-                Text(formatSets(ex.values, type), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                val goal = formatGoal(se.targetSetsSnapshot, se.targetMinSnapshot, se.targetMaxSnapshot, type, e.exercise.perSide)
+                val loadType = e.exercise.loadType
+                Text(formatWorkSets(e.sortedLogs, type, loadType), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                val goal = formatGoal(
+                    se.targetSetsSnapshot, se.targetMinSnapshot, se.targetMaxSnapshot, type, e.exercise.perSide,
+                    se.lastSetAmrapSnapshot, se.targetWeightSnapshot, loadType,
+                )
                 val details = buildList {
                     add(stringResource(R.string.summary_goal, goal))
                     if (ex.values.isNotEmpty()) add(stringResource(R.string.summary_total, formatValue(ex.total, type)))
-                    ex.bestInSession?.let { add(stringResource(R.string.summary_best_set, formatValue(it, type))) }
+                    ex.bestInSession?.let { add(stringResource(R.string.summary_best_set, formatSetValue(it.value, it.weight, type, loadType))) }
+                    ex.volumeKg?.let { add(stringResource(R.string.summary_volume, formatKgNumber(it))) }
                 }
                 Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (e.warmupLogs.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.summary_warmups, e.warmupLogs.map { formatSetValue(it.value, it.weight, type, loadType) }.joinToString(" · ")),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

@@ -2,6 +2,10 @@ package com.kalist.training.data.backup
 
 import com.kalist.training.data.db.Equipment
 import com.kalist.training.data.db.Exercise
+import com.kalist.training.data.db.LoadType
+import com.kalist.training.data.db.MuscleGroup
+import com.kalist.training.data.db.SessionStructure
+import com.kalist.training.data.db.TrainingKind
 import com.kalist.training.data.db.Session
 import com.kalist.training.data.db.SessionExercise
 import com.kalist.training.data.db.SessionStatus
@@ -31,7 +35,7 @@ data class BackupFile(
 ) {
     companion object {
         const val FORMAT = "kalist-backup"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }
 
@@ -40,18 +44,21 @@ data class ExerciseDto(
     val id: Long, val name: String, val description: String? = null, val targetType: String,
     val perSide: Boolean, val easierVariant: String? = null, val harderVariant: String? = null,
     val equipment: String, val archived: Boolean, val createdAt: Long,
+    val loadType: String = "BODYWEIGHT", val muscleGroup: String = "OTHER",
 )
 
 @Serializable
 data class TemplateDto(
     val id: Long, val name: String, val description: String? = null, val colorArgb: Int,
     val rounds: Int, val restSeconds: Int, val inRotation: Boolean = true, val createdAt: Long,
+    val kind: String = "CALISTHENICS", val structure: String = "CIRCUIT", val amrapMinutes: Int = 12,
 )
 
 @Serializable
 data class TemplateExerciseDto(
     val id: Long, val templateId: Long, val exerciseId: Long, val position: Int,
     val targetSets: Int, val targetMin: Int, val targetMax: Int, val note: String? = null,
+    val targetWeight: Double? = null, val lastSetAmrap: Boolean = false, val supersetWithNext: Boolean = false,
 )
 
 @Serializable
@@ -60,6 +67,8 @@ data class SessionDto(
     val date: String, val status: String, val startedAt: Long? = null, val finishedAt: Long? = null,
     val rpe: Int? = null, val notes: String? = null, val roundsSnapshot: Int = 3, val restSecondsSnapshot: Int = 90,
     val cursorStep: Int = 0,
+    val kindSnapshot: String = "CALISTHENICS", val structureSnapshot: String = "CIRCUIT", val amrapSecondsSnapshot: Int = 0,
+    val deload: Boolean = false,
 )
 
 @Serializable
@@ -67,31 +76,42 @@ data class SessionExerciseDto(
     val id: Long, val sessionId: Long, val exerciseId: Long, val position: Int, val variant: String? = null,
     val targetSetsSnapshot: Int, val targetMinSnapshot: Int, val targetMaxSnapshot: Int,
     val noteSnapshot: String? = null, val skipped: Boolean = false,
+    val targetWeightSnapshot: Double? = null, val lastSetAmrapSnapshot: Boolean = false, val supersetWithNextSnapshot: Boolean = false,
 )
 
 @Serializable
-data class SetLogDto(val id: Long, val sessionExerciseId: Long, val setIndex: Int, val value: Int, val completedAt: Long)
+data class SetLogDto(
+    val id: Long, val sessionExerciseId: Long, val setIndex: Int, val value: Int, val completedAt: Long,
+    val weight: Double? = null, val warmup: Boolean = false,
+)
 
 private inline fun <reified E : Enum<E>> String.toEnumOr(default: E): E = enumValues<E>().firstOrNull { it.name == this } ?: default
 
-fun Exercise.toDto() = ExerciseDto(id, name, description, targetType.name, perSide, easierVariant, harderVariant, equipment.name, archived, createdAt.toEpochMilli())
+fun Exercise.toDto() = ExerciseDto(id, name, description, targetType.name, perSide, easierVariant, harderVariant, equipment.name, archived,
+    createdAt.toEpochMilli(), loadType.name, muscleGroup.name)
 fun ExerciseDto.toEntity() = Exercise(id, name, description, targetType.toEnumOr(TargetType.REPS), perSide, easierVariant, harderVariant,
-    equipment.toEnumOr(Equipment.NONE), archived, Instant.ofEpochMilli(createdAt))
+    equipment.toEnumOr(Equipment.NONE), archived, Instant.ofEpochMilli(createdAt), loadType.toEnumOr(LoadType.BODYWEIGHT), muscleGroup.toEnumOr(MuscleGroup.OTHER))
 
-fun Template.toDto() = TemplateDto(id, name, description, colorArgb, rounds, restSeconds, inRotation, createdAt.toEpochMilli())
-fun TemplateDto.toEntity() = Template(id, name, description, colorArgb, rounds, restSeconds, inRotation, Instant.ofEpochMilli(createdAt))
+fun Template.toDto() = TemplateDto(id, name, description, colorArgb, rounds, restSeconds, inRotation, createdAt.toEpochMilli(), kind.name, structure.name, amrapMinutes)
+fun TemplateDto.toEntity() = Template(id, name, description, colorArgb, rounds, restSeconds, inRotation, Instant.ofEpochMilli(createdAt),
+    kind.toEnumOr(TrainingKind.CALISTHENICS), structure.toEnumOr(SessionStructure.CIRCUIT), amrapMinutes)
 
-fun TemplateExercise.toDto() = TemplateExerciseDto(id, templateId, exerciseId, position, targetSets, targetMin, targetMax, note)
-fun TemplateExerciseDto.toEntity() = TemplateExercise(id, templateId, exerciseId, position, targetSets, targetMin, targetMax, note)
+fun TemplateExercise.toDto() = TemplateExerciseDto(id, templateId, exerciseId, position, targetSets, targetMin, targetMax, note, targetWeight, lastSetAmrap, supersetWithNext)
+fun TemplateExerciseDto.toEntity() = TemplateExercise(id, templateId, exerciseId, position, targetSets, targetMin, targetMax, note, targetWeight, lastSetAmrap, supersetWithNext)
 
 fun Session.toDto() = SessionDto(id, templateId, templateNameSnapshot, templateColorSnapshot, date.toString(), status.name,
-    startedAt?.toEpochMilli(), finishedAt?.toEpochMilli(), rpe, notes, roundsSnapshot, restSecondsSnapshot, cursorStep)
+    startedAt?.toEpochMilli(), finishedAt?.toEpochMilli(), rpe, notes, roundsSnapshot, restSecondsSnapshot, cursorStep,
+    kindSnapshot.name, structureSnapshot.name, amrapSecondsSnapshot, deload)
 fun SessionDto.toEntity() = Session(id, templateId, templateNameSnapshot, templateColorSnapshot, LocalDate.parse(date),
     status.toEnumOr(SessionStatus.COMPLETED), startedAt?.let(Instant::ofEpochMilli), finishedAt?.let(Instant::ofEpochMilli),
-    rpe, notes, roundsSnapshot, restSecondsSnapshot, cursorStep, restEndsAt = null)
+    rpe, notes, roundsSnapshot, restSecondsSnapshot, cursorStep, restEndsAt = null,
+    kindSnapshot = kindSnapshot.toEnumOr(TrainingKind.CALISTHENICS), structureSnapshot = structureSnapshot.toEnumOr(SessionStructure.CIRCUIT),
+    amrapSecondsSnapshot = amrapSecondsSnapshot, timerEndsAt = null, deload = deload)
 
-fun SessionExercise.toDto() = SessionExerciseDto(id, sessionId, exerciseId, position, variant, targetSetsSnapshot, targetMinSnapshot, targetMaxSnapshot, noteSnapshot, skipped)
-fun SessionExerciseDto.toEntity() = SessionExercise(id, sessionId, exerciseId, position, variant, targetSetsSnapshot, targetMinSnapshot, targetMaxSnapshot, noteSnapshot, skipped)
+fun SessionExercise.toDto() = SessionExerciseDto(id, sessionId, exerciseId, position, variant, targetSetsSnapshot, targetMinSnapshot, targetMaxSnapshot,
+    noteSnapshot, skipped, targetWeightSnapshot, lastSetAmrapSnapshot, supersetWithNextSnapshot)
+fun SessionExerciseDto.toEntity() = SessionExercise(id, sessionId, exerciseId, position, variant, targetSetsSnapshot, targetMinSnapshot, targetMaxSnapshot,
+    noteSnapshot, skipped, targetWeightSnapshot, lastSetAmrapSnapshot, supersetWithNextSnapshot)
 
-fun SetLog.toDto() = SetLogDto(id, sessionExerciseId, setIndex, value, completedAt.toEpochMilli())
-fun SetLogDto.toEntity() = SetLog(id, sessionExerciseId, setIndex, value, Instant.ofEpochMilli(completedAt))
+fun SetLog.toDto() = SetLogDto(id, sessionExerciseId, setIndex, value, completedAt.toEpochMilli(), weight, warmup)
+fun SetLogDto.toEntity() = SetLog(id, sessionExerciseId, setIndex, value, Instant.ofEpochMilli(completedAt), weight, warmup)

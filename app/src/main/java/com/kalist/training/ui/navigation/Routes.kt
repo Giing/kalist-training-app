@@ -18,3 +18,5 @@ import kotlinx.serialization.Serializable
 @Serializable data class SessionDetailRoute(val sessionId: Long, val justFinished: Boolean = false)
 
 @Serializable data class ExerciseHistoryRoute(val exerciseId: Long)
+
+@Serializable object VolumeRoute

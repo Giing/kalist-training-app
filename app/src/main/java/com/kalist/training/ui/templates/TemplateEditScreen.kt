@@ -66,6 +66,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kalist.training.R
 import com.kalist.training.data.db.Equipment
 import com.kalist.training.data.db.Exercise
+import com.kalist.training.data.db.LoadType
+import com.kalist.training.data.db.SessionStructure
+import com.kalist.training.data.db.TrainingKind
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.kalist.training.data.db.TargetType
 import com.kalist.training.ui.components.BackButton
 import com.kalist.training.ui.components.NumberStepper
@@ -73,6 +79,9 @@ import com.kalist.training.ui.components.equipmentIcon
 import com.kalist.training.ui.components.equipmentLabel
 import com.kalist.training.ui.components.formatGoal
 import com.kalist.training.ui.components.targetTypeLabel
+import com.kalist.training.ui.components.WeightStepper
+import com.kalist.training.ui.components.kindLabel
+import com.kalist.training.ui.components.structureLabel
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -83,6 +92,7 @@ fun TemplateEditScreen(
     viewModel: TemplateEditViewModel = hiltViewModel(),
 ) {
     val form by viewModel.form.collectAsStateWithLifecycle()
+    val weightStep by viewModel.weightStep.collectAsStateWithLifecycle()
     var pickerOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.saved.collect { onDone() } }
@@ -137,7 +147,14 @@ fun TemplateEditScreen(
                                 Column(Modifier.weight(1f)) {
                                     Text("${index + 1}. ${item.exercise.name}", style = MaterialTheme.typography.titleSmall)
                                     Text(
-                                        formatGoal(item.targetSets, item.targetMin, item.targetMax, item.exercise.targetType, item.exercise.perSide),
+                                        if (form.structure == SessionStructure.AMRAP) {
+                                            stringResource(R.string.template_per_round_value, item.targetMin)
+                                        } else formatGoal(
+                                            item.targetSets, item.targetMin, item.targetMax, item.exercise.targetType, item.exercise.perSide,
+                                            item.lastSetAmrap, item.targetWeight, item.exercise.loadType,
+                                        ) + if (item.supersetWithNext && form.structure == SessionStructure.SETS && index < form.items.lastIndex) {
+                                            " · " + stringResource(R.string.template_superset_short)
+                                        } else "",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -148,12 +165,38 @@ fun TemplateEditScreen(
                             }
                             val unit = if (item.exercise.targetType == TargetType.TIME) stringResource(R.string.unit_seconds_short) else null
                             val step = if (item.exercise.targetType == TargetType.TIME) 5 else 1
-                            ItemStepper(stringResource(R.string.template_target_sets), item.targetSets, 1..10) { v -> viewModel.updateItem(item.key) { it.copy(targetSets = v) } }
-                            ItemStepper(stringResource(R.string.template_target_min), item.targetMin, 0..600, step, unit) { v ->
-                                viewModel.updateItem(item.key) { it.copy(targetMin = v, targetMax = maxOf(v, it.targetMax)) }
+                            val amrapTemplate = form.structure == SessionStructure.AMRAP
+                            if (amrapTemplate) {
+                                ItemStepper(stringResource(R.string.template_per_round), item.targetMin, 0..600, step, unit) { v ->
+                                    viewModel.updateItem(item.key) { it.copy(targetMin = v, targetMax = v) }
+                                }
+                            } else {
+                                ItemStepper(stringResource(R.string.template_target_sets), item.targetSets, 1..10) { v -> viewModel.updateItem(item.key) { it.copy(targetSets = v) } }
+                                ItemStepper(stringResource(R.string.template_target_min), item.targetMin, 0..600, step, unit) { v ->
+                                    viewModel.updateItem(item.key) { it.copy(targetMin = v, targetMax = maxOf(v, it.targetMax)) }
+                                }
+                                ItemStepper(stringResource(R.string.template_target_max), item.targetMax, 0..600, step, unit) { v ->
+                                    viewModel.updateItem(item.key) { it.copy(targetMax = v, targetMin = minOf(v, it.targetMin)) }
+                                }
                             }
-                            ItemStepper(stringResource(R.string.template_target_max), item.targetMax, 0..600, step, unit) { v ->
-                                viewModel.updateItem(item.key) { it.copy(targetMax = v, targetMin = minOf(v, it.targetMin)) }
+                            val external = item.exercise.loadType == LoadType.EXTERNAL
+                            val weightLabel = stringResource(if (external) R.string.template_target_weight else R.string.template_extra_weight)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(weightLabel, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                WeightStepper(
+                                    item.targetWeight, { v -> viewModel.updateItem(item.key) { it.copy(targetWeight = v) } }, weightLabel, weightStep,
+                                    prefix = if (external) "" else "+", compact = true,
+                                )
+                            }
+                            if (!amrapTemplate && item.exercise.targetType == TargetType.REPS) {
+                                SwitchRow(stringResource(R.string.template_last_set_amrap), stringResource(R.string.template_last_set_amrap_hint), item.lastSetAmrap) { v ->
+                                    viewModel.updateItem(item.key) { it.copy(lastSetAmrap = v) }
+                                }
+                            }
+                            if (form.structure == SessionStructure.SETS && index < form.items.lastIndex) {
+                                SwitchRow(stringResource(R.string.template_superset), stringResource(R.string.template_superset_hint), item.supersetWithNext) { v ->
+                                    viewModel.updateItem(item.key) { it.copy(supersetWithNext = v) }
+                                }
                             }
                             OutlinedTextField(
                                 value = item.note,
@@ -186,6 +229,17 @@ fun TemplateEditScreen(
             onPick = { viewModel.addExercise(it); pickerOpen = false },
             onDismiss = { pickerOpen = false },
         )
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -233,16 +287,59 @@ private fun TemplateFields(form: TemplateForm, viewModel: TemplateEditViewModel)
                 ) { if (selected) Icon(Icons.Filled.Check, null, tint = Color.White) }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.template_rounds), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            NumberStepper(form.rounds, viewModel::setRounds, stringResource(R.string.template_rounds), range = 1..10, compact = true)
+        Text(stringResource(R.string.template_kind), style = MaterialTheme.typography.labelLarge)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            TrainingKind.entries.forEachIndexed { index, kind ->
+                SegmentedButton(
+                    selected = form.kind == kind,
+                    onClick = { viewModel.update { it.copy(kind = kind) } },
+                    shape = SegmentedButtonDefaults.itemShape(index, TrainingKind.entries.size),
+                ) { Text(kindLabel(kind)) }
+            }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.template_rest), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            NumberStepper(
-                form.restSeconds, { v -> viewModel.update { it.copy(restSeconds = v) } }, stringResource(R.string.template_rest),
-                range = 0..600, step = 15, suffix = stringResource(R.string.unit_seconds_short), compact = true,
-            )
+        Text(stringResource(R.string.template_structure), style = MaterialTheme.typography.labelLarge)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            SessionStructure.entries.forEachIndexed { index, structure ->
+                SegmentedButton(
+                    selected = form.structure == structure,
+                    onClick = { viewModel.update { it.copy(structure = structure) } },
+                    shape = SegmentedButtonDefaults.itemShape(index, SessionStructure.entries.size),
+                ) { Text(structureLabel(structure)) }
+            }
+        }
+        Text(
+            stringResource(
+                when (form.structure) {
+                    SessionStructure.CIRCUIT -> R.string.structure_circuit_hint
+                    SessionStructure.SETS -> R.string.structure_sets_hint
+                    SessionStructure.AMRAP -> R.string.structure_amrap_hint
+                }
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (form.structure == SessionStructure.AMRAP) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.template_amrap_minutes), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                NumberStepper(
+                    form.amrapMinutes, { v -> viewModel.update { it.copy(amrapMinutes = v) } }, stringResource(R.string.template_amrap_minutes),
+                    range = 1..90, suffix = stringResource(R.string.unit_minutes_short), compact = true,
+                )
+            }
+        } else {
+            val roundsLabel = stringResource(if (form.structure == SessionStructure.SETS) R.string.template_sets_default else R.string.template_rounds)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(roundsLabel, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                NumberStepper(form.rounds, viewModel::setRounds, roundsLabel, range = 1..10, compact = true)
+            }
+            val restLabel = stringResource(if (form.structure == SessionStructure.SETS) R.string.template_rest_sets else R.string.template_rest)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(restLabel, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                NumberStepper(
+                    form.restSeconds, { v -> viewModel.update { it.copy(restSeconds = v) } }, restLabel,
+                    range = 0..600, step = 15, suffix = stringResource(R.string.unit_seconds_short), compact = true,
+                )
+            }
         }
         Row(
             Modifier.fillMaxWidth().toggleable(form.inRotation, role = Role.Switch) { v -> viewModel.update { it.copy(inRotation = v) } },

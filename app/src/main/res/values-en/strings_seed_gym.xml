@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seed_bench">Bench press</string>
+    <string name="seed_squat">Back squat</string>
+    <string name="seed_deadlift">Deadlift</string>
+    <string name="seed_ohp">Overhead press</string>
+    <string name="seed_barbell_row">Barbell row</string>
+    <string name="seed_rdl">Romanian deadlift</string>
+    <string name="seed_hip_thrust">Hip thrust</string>
+    <string name="seed_incline_db">Incline dumbbell press</string>
+    <string name="seed_lat_pulldown">Lat pulldown</string>
+    <string name="seed_cable_row">Seated cable row</string>
+    <string name="seed_leg_press">Leg press</string>
+    <string name="seed_leg_curl">Leg curl</string>
+    <string name="seed_db_curl">Dumbbell curl</string>
+    <string name="seed_triceps_pushdown">Triceps pushdown</string>
+    <string name="seed_lateral_raise">Lateral raise</string>
+    <string name="seed_face_pull">Face pull</string>
+    <string name="seed_db_lunges">Dumbbell lunges</string>
+    <string name="seed_kb_swing">Kettlebell swing</string>
+    <string name="seed_goblet_squat">Goblet squat</string>
+    <string name="seed_ring_dips">Ring dips</string>
+    <string name="seed_ring_dips_easier">Parallel bar dips</string>
+    <string name="seed_ring_dips_harder">Rings turned out (RTO)</string>
+    <string name="seed_ring_rows">Ring rows</string>
+    <string name="seed_ring_rows_easier">More upright body</string>
+    <string name="seed_ring_rows_harder">Feet elevated</string>
+    <string name="seed_ring_pushups">Ring push-ups</string>
+    <string name="seed_ring_pushups_easier">Rings higher</string>
+    <string name="seed_ring_pushups_harder">Rings turned out (RTO)</string>
+    <string name="seed_ring_support">Ring support hold</string>
+    <string name="seed_ring_support_easier">Feet assisting on the floor</string>
+    <string name="seed_ring_support_harder">Rings turned out (RTO)</string>
+    <string name="seed_ring_pullups">Ring pull-ups</string>
+    <string name="seed_ring_pullups_easier">Slow negatives</string>
+    <string name="seed_ring_pullups_harder">Weighted pull-ups</string>
+    <string name="seed_ring_muscle_up">Ring muscle-up</string>
+    <string name="seed_ring_muscle_up_easier">Low-ring transitions (feet assisting)</string>
+    <string name="seed_ring_muscle_up_harder">Strict muscle-up</string>
+    <string name="seed_ring_fallout">Ring fallout</string>
+    <string name="seed_ring_fallout_easier">Kneeling, rings high</string>
+    <string name="seed_ring_fallout_harder">Standing, rings low</string>
+    <string name="seed_template_gym_a">Gym A: Squat &amp; bench</string>
+    <string name="seed_template_gym_b">Gym B: Deadlift &amp; press</string>
+    <string name="seed_template_amrap">AMRAP 12 min (rings)</string>
+</resources>

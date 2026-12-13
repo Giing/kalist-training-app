@@ -53,12 +53,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kalist.training.R
 import com.kalist.training.data.db.Equipment
+import com.kalist.training.data.db.LoadType
+import com.kalist.training.data.db.MuscleGroup
 import com.kalist.training.data.db.TargetType
 import com.kalist.training.data.repo.RemovalResult
 import com.kalist.training.ui.components.BackButton
 import com.kalist.training.ui.components.ConfirmDialog
 import com.kalist.training.ui.components.equipmentIcon
 import com.kalist.training.ui.components.equipmentLabel
+import com.kalist.training.ui.components.loadTypeLabel
+import com.kalist.training.ui.components.muscleGroupLabel
 import com.kalist.training.ui.components.targetTypeLabel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -167,9 +171,36 @@ fun ExerciseEditScreen(
                 Equipment.entries.forEach { eq ->
                     FilterChip(
                         selected = form.equipment == eq,
-                        onClick = { viewModel.update { it.copy(equipment = eq) } },
+                        onClick = { viewModel.setEquipment(eq) },
                         label = { Text(equipmentLabel(eq)) },
                         leadingIcon = { Icon(equipmentIcon(eq), null) },
+                    )
+                }
+            }
+
+            Text(stringResource(R.string.exercise_load_type), style = MaterialTheme.typography.labelLarge)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                LoadType.entries.forEachIndexed { index, type ->
+                    SegmentedButton(
+                        selected = form.loadType == type,
+                        onClick = { viewModel.update { it.copy(loadType = type) } },
+                        shape = SegmentedButtonDefaults.itemShape(index, LoadType.entries.size),
+                    ) { Text(loadTypeLabel(type)) }
+                }
+            }
+            Text(
+                stringResource(if (form.loadType == LoadType.BODYWEIGHT) R.string.exercise_load_bodyweight_hint else R.string.exercise_load_external_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text(stringResource(R.string.exercise_muscle_group), style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MuscleGroup.entries.forEach { group ->
+                    FilterChip(
+                        selected = form.muscleGroup == group,
+                        onClick = { viewModel.update { it.copy(muscleGroup = group) } },
+                        label = { Text(muscleGroupLabel(group)) },
                     )
                 }
             }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seed_bench">Développé couché</string>
+    <string name="seed_squat">Squat</string>
+    <string name="seed_deadlift">Soulevé de terre</string>
+    <string name="seed_ohp">Développé militaire</string>
+    <string name="seed_barbell_row">Rowing barre</string>
+    <string name="seed_rdl">Soulevé de terre roumain</string>
+    <string name="seed_hip_thrust">Hip thrust</string>
+    <string name="seed_incline_db">Développé incliné haltères</string>
+    <string name="seed_lat_pulldown">Tirage vertical</string>
+    <string name="seed_cable_row">Tirage horizontal assis</string>
+    <string name="seed_leg_press">Presse à cuisses</string>
+    <string name="seed_leg_curl">Leg curl</string>
+    <string name="seed_db_curl">Curl haltères</string>
+    <string name="seed_triceps_pushdown">Extension triceps à la poulie</string>
+    <string name="seed_lateral_raise">Élévations latérales</string>
+    <string name="seed_face_pull">Face pull</string>
+    <string name="seed_db_lunges">Fentes haltères</string>
+    <string name="seed_kb_swing">Kettlebell swing</string>
+    <string name="seed_goblet_squat">Goblet squat</string>
+    <string name="seed_ring_dips">Dips aux anneaux</string>
+    <string name="seed_ring_dips_easier">Dips aux barres parallèles</string>
+    <string name="seed_ring_dips_harder">Anneaux tournés vers l’extérieur (RTO)</string>
+    <string name="seed_ring_rows">Rowing aux anneaux</string>
+    <string name="seed_ring_rows_easier">Corps plus vertical</string>
+    <string name="seed_ring_rows_harder">Pieds surélevés</string>
+    <string name="seed_ring_pushups">Pompes aux anneaux</string>
+    <string name="seed_ring_pushups_easier">Anneaux plus hauts</string>
+    <string name="seed_ring_pushups_harder">Anneaux tournés vers l’extérieur (RTO)</string>
+    <string name="seed_ring_support">Support aux anneaux</string>
+    <string name="seed_ring_support_easier">Pieds au sol en appui</string>
+    <string name="seed_ring_support_harder">Anneaux tournés vers l’extérieur (RTO)</string>
+    <string name="seed_ring_pullups">Tractions aux anneaux</string>
+    <string name="seed_ring_pullups_easier">Négatives lentes</string>
+    <string name="seed_ring_pullups_harder">Tractions lestées</string>
+    <string name="seed_ring_muscle_up">Muscle-up aux anneaux</string>
+    <string name="seed_ring_muscle_up_easier">Transitions au sol (pieds en appui)</string>
+    <string name="seed_ring_muscle_up_harder">Muscle-up strict</string>
+    <string name="seed_ring_fallout">Roll-out aux anneaux</string>
+    <string name="seed_ring_fallout_easier">À genoux, anneaux hauts</string>
+    <string name="seed_ring_fallout_harder">Debout, anneaux bas</string>
+    <string name="seed_template_gym_a">Salle A : Squat &amp; développé couché</string>
+    <string name="seed_template_gym_b">Salle B : Soulevé de terre &amp; militaire</string>
+    <string name="seed_template_amrap">AMRAP 12 min (anneaux)</string>
+</resources>

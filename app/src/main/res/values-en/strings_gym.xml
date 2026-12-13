@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unit_kg">kg</string>
+    <string name="unit_minutes_short">min</string>
+
+    <string name="equipment_rings">Rings</string>
+    <string name="equipment_barbell">Barbell</string>
+    <string name="equipment_dumbbell">Dumbbells</string>
+    <string name="equipment_kettlebell">Kettlebell</string>
+    <string name="equipment_machine">Machine</string>
+    <string name="equipment_cable">Cable</string>
+
+    <string name="muscle_chest">Chest</string>
+    <string name="muscle_back">Back</string>
+    <string name="muscle_shoulders">Shoulders</string>
+    <string name="muscle_arms">Arms</string>
+    <string name="muscle_legs">Legs</string>
+    <string name="muscle_core">Core</string>
+    <string name="muscle_full_body">Full body</string>
+    <string name="muscle_other">Other</string>
+
+    <string name="load_bodyweight">Bodyweight</string>
+    <string name="load_external">Weights (kg)</string>
+    <string name="exercise_load_type">Load</string>
+    <string name="exercise_load_bodyweight_hint">You can add extra weight (vest, dip belt) during the session.</string>
+    <string name="exercise_load_external_hint">The weight lifted is logged with each set.</string>
+    <string name="exercise_muscle_group">Muscle group</string>
+
+    <string name="kind_calisthenics">Calisthenics</string>
+    <string name="kind_gym">Gym</string>
+    <string name="structure_circuit">Circuit</string>
+    <string name="structure_sets">Sets</string>
+    <string name="structure_amrap">AMRAP</string>
+    <string name="structure_circuit_hint">Round 1 of every exercise, then round 2… Rest between rounds.</string>
+    <string name="structure_sets_hint">All sets of an exercise (or superset) before the next one. Rest between sets.</string>
+    <string name="structure_amrap_hint">As many rounds of the circuit as possible within the time cap, no scheduled rest.</string>
+
+    <string name="template_kind">Type</string>
+    <string name="template_structure">Structure</string>
+    <string name="template_sets_default">Sets per exercise</string>
+    <string name="template_rest_sets">Rest between sets</string>
+    <string name="template_amrap_minutes">Duration</string>
+    <string name="template_amrap_minutes_value">%1$d min</string>
+    <string name="template_per_round">Per round</string>
+    <string name="template_per_round_value">%1$d per round</string>
+    <string name="template_target_weight">Target weight</string>
+    <string name="template_extra_weight">Target extra weight</string>
+    <string name="template_last_set_amrap">Last set AMRAP</string>
+    <string name="template_last_set_amrap_hint">As many clean reps as possible on the last set</string>
+    <string name="template_superset">Superset with next</string>
+    <string name="template_superset_hint">Alternate both exercises, rest after the pair</string>
+    <string name="template_superset_short">Superset</string>
+
+    <string name="amrap_short">AMRAP</string>
+    <string name="amrap_title">AMRAP</string>
+    <string name="amrap_explain">Cycle through the exercises, as many rounds as possible before the clock runs out. Tap Done after each exercise.</string>
+    <string name="amrap_start">Start the clock</string>
+    <plurals name="amrap_score">
+        <item quantity="one">Score: %1$d round + %2$d</item>
+        <item quantity="other">Score: %1$d rounds + %2$d</item>
+    </plurals>
+    <string name="amrap_time_up">Time!</string>
+    <string name="amrap_partial_question">Reps done on “%1$s” in the unfinished round?</string>
+    <string name="amrap_save_finish">Save and finish</string>
+    <string name="cd_amrap_remaining">Time left: %1$s</string>
+
+    <string name="session_amrap_round">Round %1$d</string>
+    <string name="session_block_of">Exercise %1$d / %2$d</string>
+    <string name="session_log_amrap">Done</string>
+    <string name="session_log_warmup">+ Warm-up</string>
+    <string name="cd_remove_warmup">Remove warm-up %1$s</string>
+    <string name="session_weight">Weight</string>
+    <string name="session_extra_weight">Extra weight</string>
+    <string name="session_add_extra_weight">+ Add extra weight</string>
+    <string name="session_remove_extra_weight">Remove extra weight</string>
+    <string name="session_max_extra">max %1$s</string>
+    <string name="session_max_reps_set">AMRAP: as many clean reps as possible</string>
+
+    <string name="plates_per_side">Per side: %1$s</string>
+    <string name="plates_bar_only">Empty bar (%1$s kg)</string>
+    <string name="plates_remainder">(%1$s kg per side missing)</string>
+    <string name="plates_below_bar">Lighter than the bar (%1$s kg)</string>
+
+    <string name="summary_volume">Volume %1$s kg</string>
+    <string name="summary_warmups">Warm-up: %1$s</string>
+    <string name="history_chart_title_weight">Heaviest weight per session</string>
+    <string name="calendar_next_gym">Next gym session:</string>
+
+    <string name="deload_suggest_title">Deload week?</string>
+    <plurals name="deload_suggest_body">
+        <item quantity="one">No progress in 3 sessions on %1$d exercise. A lighter week (fewer sets, loads −10 %%) helps you bounce back.</item>
+        <item quantity="other">No progress in 3 sessions on %1$d exercises. A lighter week (fewer sets, loads −10 %%) helps you bounce back.</item>
+    </plurals>
+    <string name="deload_start">Start deload</string>
+    <string name="deload_not_now">Not now</string>
+    <string name="deload_active_title">Deload week</string>
+    <string name="deload_active_body">Until %1$s: about 60 %% of the sets and suggested loads −10 %%.</string>
+    <string name="deload_end">End deload</string>
+    <string name="deload_session_hint">Deload week: fewer sets, suggested loads −10 %</string>
+    <string name="deload_badge">Deload session</string>
+
+    <string name="volume_title">Weekly volume</string>
+    <string name="volume_this_week">This week</string>
+    <string name="volume_week_of">Week of %1$s</string>
+    <string name="volume_previous_week">Previous week</string>
+    <string name="volume_next_week">Next week</string>
+    <string name="volume_by_group">Sets per muscle group</string>
+    <string name="volume_empty">No completed session this week.</string>
+    <string name="volume_hint">Work sets only (no warm-ups). The difference compares with the previous week.</string>
+    <string name="volume_reps">%1$d reps</string>
+    <string name="volume_tonnage">%1$s kg lifted</string>
+    <plurals name="volume_sessions">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <plurals name="volume_sets">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+
+    <string name="settings_weights">Weights</string>
+    <string name="settings_weight_step">Weight increment</string>
+    <string name="settings_bar_weight">Bar weight</string>
+    <string name="settings_plates">Available plates</string>
+    <string name="settings_plates_hint">Used to show plates per side on barbell exercises.</string>
+</resources>

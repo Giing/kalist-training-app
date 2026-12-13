@@ -1,5 +1,7 @@
 package com.kalist.training.data.settings
 
+import java.time.LocalDate
+
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 /** Accent presets. [DYNAMIC] uses Material You colors on Android 12+ and falls back to [ORANGE]. */
@@ -17,9 +19,24 @@ data class AppSettings(
     val accent: Accent = Accent.ORANGE,
     val weeklyGoal: Int = DEFAULT_WEEKLY_GOAL,
     val defaultRestSeconds: Int = DEFAULT_REST_SECONDS,
+    /** Increment of the weight stepper, in kg. */
+    val weightStep: Double = DEFAULT_WEIGHT_STEP,
+    /** Plate calculator: bar weight and the plates available (kg, one pair of each size or more). */
+    val barWeight: Double = DEFAULT_BAR,
+    val plates: List<Double> = DEFAULT_PLATES,
+    /** Last day of the current (or last) deload week. */
+    val deloadUntil: LocalDate? = null,
+    /** The deload suggestion stays hidden until this day. */
+    val deloadDismissedUntil: LocalDate? = null,
 ) {
     companion object {
         const val DEFAULT_WEEKLY_GOAL = 3
         const val DEFAULT_REST_SECONDS = 90
+        const val DEFAULT_WEIGHT_STEP = 2.5
+        const val DEFAULT_BAR = 20.0
+        val WEIGHT_STEPS = listOf(1.0, 2.5, 5.0)
+        val BAR_WEIGHTS = listOf(10.0, 15.0, 20.0)
+        val ALL_PLATES = listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25, 0.5)
+        val DEFAULT_PLATES = listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25)
     }
 }

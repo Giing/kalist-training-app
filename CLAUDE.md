@@ -9,7 +9,12 @@ Local calisthenics training planner and tracker (Android).
   `KalistDatabase.MIGRATIONS`, never destructive), DataStore for settings. No INTERNET permission.
 - Strings: French in `res/values*` (default), English in `res/values-en`. Add every new string to both.
 - Packages: `data/db` (entities, DAOs), `data/repo`, `data/backup` (JSON + CSV/XLSX journal),
-  `domain` (pure logic: circuit, progression, next template, stats), `ui/<feature>`.
+  `domain` (pure logic: circuit, session steps/supersets/AMRAP, progression, next template,
+  records/e1RM/plates, deload, weekly volume, stats), `ui/<feature>` (incl. `ui/volume`).
+- Room schema v3 (v2→v3 adds gym columns: weights, extra load, warm-ups, kind/structure,
+  AMRAP, supersets, deload). Enums stored by name: new values need no migration.
+- Seeder: gym exercises/templates added once behind the `seeded_gym_v2` flag, matched by
+  FR/EN name so user data is never duplicated. Backup format VERSION=2 (reads v1).
 
 ## Build and test locally
 

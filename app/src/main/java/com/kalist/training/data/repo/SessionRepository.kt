@@ -11,7 +11,12 @@ import com.kalist.training.data.db.SessionExerciseWithLogs
 import com.kalist.training.data.db.SessionStatus
 import com.kalist.training.data.db.SessionWithExercises
 import com.kalist.training.data.db.SetLog
+import com.kalist.training.data.db.SessionStructure
 import com.kalist.training.data.db.TemplateDao
+import com.kalist.training.data.settings.SettingsRepository
+import com.kalist.training.domain.Deload
+import com.kalist.training.domain.Records
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.Flow
 import java.time.Clock
 import java.time.Instant
@@ -25,6 +30,7 @@ class SessionRepository @Inject constructor(
     private val sessionDao: SessionDao,
     private val templateDao: TemplateDao,
     private val clock: Clock,
+    private val settings: SettingsRepository,
 ) {
     fun observeBetween(from: LocalDate, to: LocalDate): Flow<List<Session>> = sessionDao.observeBetween(from, to)
     fun observeCompleted(): Flow<List<Session>> = sessionDao.observeCompleted()
@@ -36,8 +42,16 @@ class SessionRepository @Inject constructor(
     suspend fun previous(exerciseId: Long, excludeSessionId: Long = -1): SessionExerciseWithLogs? =
         sessionDao.previous(exerciseId, excludeSessionId)
 
-    suspend fun best(exerciseId: Long, excludeSessionId: Long = -1): BestSet? =
-        sessionDao.best(exerciseId, excludeSessionId)
+    suspend fun best(exerciseId: Long, excludeSessionId: Long = -1): BestSet? = records(exerciseId, excludeSessionId).best
+
+    /** Best set (by the exercise's scoring) and heaviest weight, from completed sessions. */
+    suspend fun records(exerciseId: Long, excludeSessionId: Long = -1): ExerciseRecords {
+        val exercise = db.exerciseDao().get(exerciseId) ?: return ExerciseRecords(null, null)
+        val rows = sessionDao.workSets(exerciseId, excludeSessionId)
+        return ExerciseRecords(Records.best(rows, exercise.loadType, exercise.targetType), Records.maxWeight(rows))
+    }
+
+    fun observeWorkSets(from: LocalDate, to: LocalDate) = sessionDao.observeWorkSets(from, to)
 
     /** Plans a session; its exercises are copied from the template only when it starts. */
     suspend fun plan(templateId: Long, date: LocalDate): Long {
@@ -51,6 +65,9 @@ class SessionRepository @Inject constructor(
                 status = SessionStatus.PLANNED,
                 roundsSnapshot = template.rounds,
                 restSecondsSnapshot = template.restSeconds,
+                kindSnapshot = template.kind,
+                structureSnapshot = template.structure,
+                amrapSecondsSnapshot = template.amrapMinutes * 60,
             )
         )
     }
@@ -71,6 +88,9 @@ class SessionRepository @Inject constructor(
         if (session.status == SessionStatus.IN_PROGRESS || session.status == SessionStatus.COMPLETED) return@withTransaction
         val templateId = requireNotNull(session.templateId) { "The template of this session was deleted" }
         val template = requireNotNull(templateDao.getWithExercises(templateId))
+        val today = LocalDate.now(clock)
+        val deload = Deload.isActive(settings.settings.first().deloadUntil, today)
+        val structure = template.template.structure
         sessionDao.deleteExercises(sessionId)
         sessionDao.insertExercises(
             template.sortedItems.mapIndexed { index, entry ->
@@ -79,10 +99,14 @@ class SessionRepository @Inject constructor(
                     exerciseId = entry.exercise.id,
                     position = index,
                     variant = sessionDao.previous(entry.exercise.id, sessionId)?.sessionExercise?.variant,
-                    targetSetsSnapshot = entry.item.targetSets,
+                    // A deload week keeps about 60 % of the sets (an AMRAP has no set count).
+                    targetSetsSnapshot = if (deload && structure != SessionStructure.AMRAP) Deload.reducedSets(entry.item.targetSets) else entry.item.targetSets,
                     targetMinSnapshot = entry.item.targetMin,
                     targetMaxSnapshot = entry.item.targetMax,
                     noteSnapshot = entry.item.note,
+                    targetWeightSnapshot = entry.item.targetWeight,
+                    lastSetAmrapSnapshot = entry.item.lastSetAmrap,
+                    supersetWithNextSnapshot = entry.item.supersetWithNext,
                 )
             }
         )
@@ -97,18 +121,30 @@ class SessionRepository @Inject constructor(
                 restSecondsSnapshot = template.template.restSeconds,
                 cursorStep = 0,
                 restEndsAt = null,
+                kindSnapshot = template.template.kind,
+                structureSnapshot = structure,
+                amrapSecondsSnapshot = template.template.amrapMinutes * 60,
+                timerEndsAt = null,
+                deload = deload,
             )
         )
     }
 
     /** Saved immediately so a killed app never loses a logged set. */
-    suspend fun logSet(sessionExerciseId: Long, setIndex: Int, value: Int) {
+    suspend fun logSet(sessionExerciseId: Long, setIndex: Int, value: Int, weight: Double? = null, warmup: Boolean = false) {
         sessionDao.upsertSet(
-            SetLog(sessionExerciseId = sessionExerciseId, setIndex = setIndex, value = value, completedAt = Instant.now(clock))
+            SetLog(
+                sessionExerciseId = sessionExerciseId, setIndex = setIndex, value = value, completedAt = Instant.now(clock),
+                weight = weight?.takeIf { it > 0 }, warmup = warmup,
+            )
         )
     }
 
-    suspend fun deleteSet(sessionExerciseId: Long, setIndex: Int) = sessionDao.deleteSet(sessionExerciseId, setIndex)
+    suspend fun deleteSet(sessionExerciseId: Long, setIndex: Int, warmup: Boolean = false) =
+        sessionDao.deleteSet(sessionExerciseId, setIndex, warmup)
+
+    /** Starts (or clears) the AMRAP clock. */
+    suspend fun setTimer(sessionId: Long, endsAt: Instant?) = sessionDao.updateTimer(sessionId, endsAt)
 
     suspend fun setVariant(sessionExerciseId: Long, variant: String?) =
         sessionDao.updateVariant(sessionExerciseId, variant?.trim()?.ifBlank { null })
@@ -127,6 +163,7 @@ class SessionRepository @Inject constructor(
                 rpe = rpe?.coerceIn(1, 10),
                 notes = notes?.trim()?.ifBlank { null },
                 restEndsAt = null,
+                timerEndsAt = null,
             )
         )
     }
@@ -148,3 +185,5 @@ class SessionRepository @Inject constructor(
 
     suspend fun delete(sessionId: Long) = sessionDao.delete(sessionId)
 }
+
+data class ExerciseRecords(val best: BestSet?, val maxWeight: Double?)

@@ -77,7 +77,17 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kalist.training.R
+import com.kalist.training.data.db.LoadType
+import com.kalist.training.data.db.SessionStructure
 import com.kalist.training.data.db.TargetType
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.automirrored.outlined.TrendingDown
+import androidx.compose.material3.InputChip
+import com.kalist.training.ui.components.WeightStepper
+import com.kalist.training.ui.components.formatKgNumber
+import com.kalist.training.ui.components.formatLoad
+import com.kalist.training.ui.components.formatSetValue
+import com.kalist.training.ui.components.formatSetsWithWeights
 import com.kalist.training.ui.components.NumberStepper
 import com.kalist.training.ui.components.RpePicker
 import com.kalist.training.ui.components.formatDuration
@@ -131,7 +141,7 @@ fun ActiveSessionScreen(
                         Text(ui?.data?.session?.templateNameSnapshot.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         ui?.step?.let {
                             Text(
-                                stringResource(R.string.session_round_of, it.round, ui.totalRounds),
+                                progressLabel(ui, it.round, it.block),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -144,7 +154,11 @@ fun ActiveSessionScreen(
     ) { padding ->
         if (ui == null) return@Scaffold
         Box(Modifier.fillMaxSize().padding(padding)) {
-            SessionContent(ui, viewModel)
+            when {
+                ui.isAmrap && !ui.amrapStarted -> AmrapStartPanel(ui, onStart = viewModel::startAmrap)
+                ui.timeUp -> TimeUpPanel(ui, viewModel)
+                else -> SessionContent(ui, viewModel)
+            }
             AnimatedVisibility(visible = ui.restRemaining != null, enter = fadeIn(), exit = fadeOut()) {
                 RestOverlay(ui, onSkip = viewModel::skipRest, onAdd = { viewModel.addRest(15) })
             }
@@ -173,6 +187,7 @@ fun ActiveSessionScreen(
     if (finishDialog && ui != null) {
         FinishDialog(
             remaining = ui.remainingSteps,
+            amrapScore = if (ui.isAmrap) pluralStringResource(R.plurals.amrap_score, ui.amrapScore.rounds, ui.amrapScore.rounds, ui.amrapScore.extraReps) else null,
             onConfirm = { rpe, notes -> finishDialog = false; viewModel.finish(rpe, notes) },
             onDismiss = { finishDialog = false },
         )
@@ -217,24 +232,44 @@ private fun SessionContent(ui: ActiveSessionUi, viewModel: ActiveSessionViewMode
             )
         }
 
+        if (ui.isAmrap) AmrapClock(ui)
+        if (ui.data.session.deload) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Icons.AutoMirrored.Outlined.TrendingDown, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Text(stringResource(R.string.deload_session_hint), color = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+            }
+        }
+
         // Previous / Goal / Best
+        val loadType = current.exercise.loadType
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ReferenceCard(
                 stringResource(R.string.session_previous),
-                formatSets(ref?.previousValues.orEmpty(), type),
+                if (ui.isAmrap) formatSets(ref?.previousValues.orEmpty(), type)
+                else formatSetsWithWeights(ref?.previousValues.orEmpty(), ref?.previousWeights.orEmpty(), type, loadType),
                 ref?.previousVariant,
                 Modifier.weight(1f),
             )
             ReferenceCard(
                 stringResource(R.string.session_goal),
-                formatGoal(se.targetSetsSnapshot, se.targetMinSnapshot, se.targetMaxSnapshot, type, current.exercise.perSide),
+                if (ui.isAmrap) stringResource(R.string.template_per_round_value, se.targetMinSnapshot)
+                else formatGoal(
+                    se.targetSetsSnapshot, se.targetMinSnapshot, se.targetMaxSnapshot, type, current.exercise.perSide,
+                    se.lastSetAmrapSnapshot, se.targetWeightSnapshot, loadType,
+                ),
                 null,
                 Modifier.weight(1f),
             )
+            val best = ref?.best
             ReferenceCard(
                 stringResource(R.string.session_best),
-                ref?.best?.let { formatValue(it.value, type) } ?: "—",
-                ref?.best?.date?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)),
+                best?.let { formatSetValue(it.value, if (loadType == LoadType.EXTERNAL) it.weight else null, type, loadType) } ?: "—",
+                listOfNotNull(
+                    best?.date?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)),
+                    ref?.maxWeight?.takeIf { loadType == LoadType.BODYWEIGHT }?.let { stringResource(R.string.session_max_extra, formatLoad(it, loadType)) },
+                ).joinToString(" · ").ifBlank { null },
                 Modifier.weight(1f),
             )
         }
@@ -255,11 +290,26 @@ private fun SessionContent(ui: ActiveSessionUi, viewModel: ActiveSessionViewMode
 
         // Current set input
         Text(
-            stringResource(R.string.session_set_of, step.round, se.targetSetsSnapshot) +
+            (if (ui.isAmrap) stringResource(R.string.session_amrap_round, step.round)
+            else stringResource(R.string.session_set_of, step.round, se.targetSetsSnapshot)) +
                 if (current.exercise.perSide) " " + stringResource(R.string.per_side_suffix) else "",
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
+        if (ui.isMaxRepsSet) {
+            Surface(
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            ) {
+                Text(
+                    stringResource(R.string.session_max_reps_set),
+                    Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
+        }
         if (type == TargetType.TIME) {
             TimeInput(ui, viewModel)
         } else {
@@ -271,6 +321,7 @@ private fun SessionContent(ui: ActiveSessionUi, viewModel: ActiveSessionViewMode
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         }
+        WeightInput(ui, viewModel, Modifier.align(Alignment.CenterHorizontally))
 
         Button(
             onClick = viewModel::logCurrent,
@@ -279,15 +330,16 @@ private fun SessionContent(ui: ActiveSessionUi, viewModel: ActiveSessionViewMode
         ) {
             Icon(Icons.Filled.Check, null, Modifier.size(32.dp))
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.session_log_set), fontSize = 22.sp)
+            Text(stringResource(if (ui.isAmrap) R.string.session_log_amrap else R.string.session_log_set), fontSize = 22.sp)
         }
+        if (!ui.isAmrap) WarmupRow(ui, viewModel)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = viewModel::previousStep, enabled = ui.cursor > 0, modifier = Modifier.height(48.dp)) {
                 Icon(Icons.AutoMirrored.Filled.Undo, null)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.session_back_step))
             }
-            OutlinedButton(onClick = viewModel::skipSet, modifier = Modifier.height(48.dp)) {
+            if (!ui.isAmrap) OutlinedButton(onClick = viewModel::skipSet, modifier = Modifier.height(48.dp)) {
                 Icon(Icons.Filled.SkipNext, null)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.session_skip_set))
@@ -362,8 +414,9 @@ private fun ReferenceCard(title: String, value: String, detail: String?, modifie
 private fun ExerciseProgressRow(ui: ActiveSessionUi, index: Int, isCurrent: Boolean, onClick: () -> Unit) {
     val e = ui.exercises[index]
     val sets = e.sessionExercise.targetSetsSnapshot
-    val logged = (1..sets).map { ui.loggedValue(index, it) }
-    val done = logged.all { it != null }
+    val logged = if (ui.isAmrap) e.sortedLogs.map { it.value } else (1..sets).map { ui.loggedValue(index, it) }
+    val done = !ui.isAmrap && logged.all { it != null }
+    val supersetNext = ui.structure == SessionStructure.SETS && e.sessionExercise.supersetWithNextSnapshot && index < ui.exercises.lastIndex
     Row(
         Modifier
             .fillMaxWidth()
@@ -389,10 +442,11 @@ private fun ExerciseProgressRow(ui: ActiveSessionUi, index: Int, isCurrent: Bool
         }
         Column(Modifier.weight(1f)) {
             Text(e.exercise.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (isCurrent) FontWeight.Bold else null)
+            if (supersetNext) Text(stringResource(R.string.template_superset_short), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             if (e.sessionExercise.skipped) Text(stringResource(R.string.session_skipped), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(
-            logged.joinToString(" · ") { it?.toString() ?: "–" },
+            if (ui.isAmrap) "×${logged.size}" else logged.joinToString(" · ") { it?.toString() ?: "–" },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -418,9 +472,12 @@ private fun RestOverlay(ui: ActiveSessionUi, onSkip: () -> Unit, onAdd: () -> Un
                 modifier = Modifier.semantics { contentDescription = label },
             )
             ui.step?.let {
-                Text(stringResource(R.string.session_round_of, it.round, ui.totalRounds), style = MaterialTheme.typography.titleMedium)
+                Text(progressLabel(ui, it.round, it.block), style = MaterialTheme.typography.titleMedium)
             }
-            next?.let { Text(stringResource(R.string.session_next, it.exercise.name), style = MaterialTheme.typography.titleMedium) }
+            next?.let { n ->
+                Text(stringResource(R.string.session_next, n.exercise.name), style = MaterialTheme.typography.titleMedium)
+                ui.step?.let { Text(stringResource(R.string.session_set_of, it.round, n.sessionExercise.targetSetsSnapshot), style = MaterialTheme.typography.bodyLarge) }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 OutlinedButton(onClick = onAdd, modifier = Modifier.height(64.dp)) { Text(stringResource(R.string.session_add_15s), fontSize = 18.sp) }
                 Button(onClick = onSkip, modifier = Modifier.height(64.dp)) { Text(stringResource(R.string.session_skip_rest), fontSize = 18.sp) }
@@ -431,7 +488,7 @@ private fun RestOverlay(ui: ActiveSessionUi, onSkip: () -> Unit, onAdd: () -> Un
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FinishDialog(remaining: Int, onConfirm: (Int?, String?) -> Unit, onDismiss: () -> Unit) {
+private fun FinishDialog(remaining: Int, amrapScore: String?, onConfirm: (Int?, String?) -> Unit, onDismiss: () -> Unit) {
     var rpe by rememberSaveable { mutableStateOf<Int?>(null) }
     var notes by rememberSaveable { mutableStateOf("") }
     var showNotes by rememberSaveable { mutableStateOf(false) }
@@ -440,6 +497,7 @@ private fun FinishDialog(remaining: Int, onConfirm: (Int?, String?) -> Unit, onD
         title = { Text(stringResource(R.string.session_finish_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                amrapScore?.let { Text(it, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
                 if (remaining > 0) {
                     Text(pluralStringResource(R.plurals.session_sets_remaining, remaining, remaining), color = MaterialTheme.colorScheme.tertiary)
                 }
@@ -461,4 +519,147 @@ private fun FinishDialog(remaining: Int, onConfirm: (Int?, String?) -> Unit, onD
         confirmButton = { Button(onClick = { onConfirm(rpe, notes) }) { Text(stringResource(R.string.session_finish)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.session_continue)) } },
     )
+}
+
+/** "Tour 2/3" (circuit), "Exercice 2/5 · superset" (sets), "Tour 4" (AMRAP). */
+@Composable
+private fun progressLabel(ui: ActiveSessionUi, round: Int, block: Int): String = when (ui.structure) {
+    SessionStructure.CIRCUIT -> stringResource(R.string.session_round_of, round, ui.totalRounds)
+    SessionStructure.AMRAP -> stringResource(R.string.session_amrap_round, round)
+    SessionStructure.SETS -> {
+        val blocks = ui.blocks
+        stringResource(R.string.session_block_of, block + 1, blocks.size) +
+            if ((blocks.getOrNull(block)?.size ?: 1) > 1) " · " + stringResource(R.string.template_superset_short) else ""
+    }
+}
+
+@Composable
+private fun WeightInput(ui: ActiveSessionUi, viewModel: ActiveSessionViewModel, modifier: Modifier = Modifier) {
+    val current = ui.current ?: return
+    val bodyweight = current.exercise.loadType == LoadType.BODYWEIGHT
+    val seId = current.sessionExercise.id
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (ui.showWeight) {
+            val label = stringResource(if (bodyweight) R.string.session_extra_weight else R.string.session_weight)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            WeightStepper(ui.weight, viewModel::setWeight, label, ui.settings.weightStep, prefix = if (bodyweight) "+" else "")
+            ui.plates?.let { PlatesText(it, ui.settings.barWeight) }
+            if (current.exercise.equipment == com.kalist.training.data.db.Equipment.BARBELL && ui.plates == null && ui.weight > 0) {
+                Text(stringResource(R.string.plates_below_bar, formatKgNumber(ui.settings.barWeight)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+            if (bodyweight) TextButton(onClick = { viewModel.setExtraWeight(seId, false) }) { Text(stringResource(R.string.session_remove_extra_weight)) }
+        } else if (bodyweight) {
+            TextButton(onClick = { viewModel.setExtraWeight(seId, true) }) { Text(stringResource(R.string.session_add_extra_weight)) }
+        }
+    }
+}
+
+@Composable
+private fun PlatesText(result: com.kalist.training.domain.Plates.Result, bar: Double) {
+    val text = if (result.perSide.isEmpty()) stringResource(R.string.plates_bar_only, formatKgNumber(bar))
+    else stringResource(R.string.plates_per_side, result.perSide.joinToString(" + ") { formatKgNumber(it) })
+    val extra = if (result.remainderPerSide > 0.0001) " " + stringResource(R.string.plates_remainder, formatKgNumber(result.remainderPerSide)) else ""
+    Text(text + extra, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WarmupRow(ui: ActiveSessionUi, viewModel: ActiveSessionViewModel) {
+    val current = ui.current ?: return
+    val type = current.exercise.targetType
+    val loadType = current.exercise.loadType
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        OutlinedButton(onClick = viewModel::logWarmup, modifier = Modifier.height(48.dp)) { Text(stringResource(R.string.session_log_warmup)) }
+        current.warmupLogs.forEach { log ->
+            val text = formatSetValue(log.value, log.weight, type, loadType)
+            InputChip(
+                selected = false,
+                onClick = { viewModel.removeWarmup(current.sessionExercise.id, log.setIndex) },
+                label = { Text(text) },
+                trailingIcon = { Icon(Icons.Filled.Close, stringResource(R.string.cd_remove_warmup, text), Modifier.size(18.dp)) },
+                modifier = Modifier.height(48.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AmrapClock(ui: ActiveSessionUi) {
+    val remaining = ui.amrapRemaining ?: return
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Row(Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Timer, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            val label = stringResource(R.string.cd_amrap_remaining, formatClock(remaining))
+            Text(
+                formatClock(remaining),
+                style = BigNumber,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(start = 12.dp).weight(1f).semantics { contentDescription = label },
+            )
+            Text(
+                pluralStringResource(R.plurals.amrap_score, ui.amrapScore.rounds, ui.amrapScore.rounds, ui.amrapScore.extraReps),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
+}
+
+private fun formatClock(seconds: Long): String = "%d:%02d".format(seconds / 60, seconds % 60)
+
+@Composable
+private fun AmrapStartPanel(ui: ActiveSessionUi, onStart: () -> Unit) {
+    val seconds = ui.data.session.amrapSecondsSnapshot.toLong()
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(stringResource(R.string.amrap_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+        Text(formatClock(seconds), style = HugeNumber)
+        Text(stringResource(R.string.amrap_explain), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ui.exercises.forEach { e ->
+                    Row {
+                        Text(e.exercise.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            formatValue(e.sessionExercise.targetMinSnapshot, e.exercise.targetType) +
+                                if (e.exercise.perSide) " " + stringResource(R.string.per_side_suffix) else "",
+                            style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+        }
+        Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(72.dp)) {
+            Icon(Icons.Filled.PlayArrow, null, Modifier.size(32.dp))
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.amrap_start), fontSize = 22.sp)
+        }
+    }
+}
+
+@Composable
+private fun TimeUpPanel(ui: ActiveSessionUi, viewModel: ActiveSessionViewModel) {
+    val current = ui.current
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        Text(stringResource(R.string.amrap_time_up), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        Text(pluralStringResource(R.plurals.amrap_score, ui.amrapScore.rounds, ui.amrapScore.rounds, ui.amrapScore.extraReps), style = MaterialTheme.typography.titleLarge)
+        if (current != null && current.exercise.targetType == TargetType.REPS) {
+            Text(stringResource(R.string.amrap_partial_question, current.exercise.name), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            NumberStepper(ui.partialReps, viewModel::setPartialReps, stringResource(R.string.session_reps), range = 0..999)
+        }
+        Button(onClick = viewModel::saveAmrapAndFinish, modifier = Modifier.fillMaxWidth().height(64.dp)) {
+            Text(stringResource(R.string.amrap_save_finish), fontSize = 18.sp)
+        }
+    }
 }

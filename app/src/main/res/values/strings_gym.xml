@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unit_kg">kg</string>
+    <string name="unit_minutes_short">min</string>
+
+    <string name="equipment_rings">Anneaux</string>
+    <string name="equipment_barbell">Barre</string>
+    <string name="equipment_dumbbell">Haltères</string>
+    <string name="equipment_kettlebell">Kettlebell</string>
+    <string name="equipment_machine">Machine</string>
+    <string name="equipment_cable">Poulie</string>
+
+    <string name="muscle_chest">Pectoraux</string>
+    <string name="muscle_back">Dos</string>
+    <string name="muscle_shoulders">Épaules</string>
+    <string name="muscle_arms">Bras</string>
+    <string name="muscle_legs">Jambes</string>
+    <string name="muscle_core">Gainage</string>
+    <string name="muscle_full_body">Corps entier</string>
+    <string name="muscle_other">Autre</string>
+
+    <string name="load_bodyweight">Poids du corps</string>
+    <string name="load_external">Charge (kg)</string>
+    <string name="exercise_load_type">Charge</string>
+    <string name="exercise_load_bodyweight_hint">Vous pouvez ajouter du lest (gilet, ceinture) pendant la séance.</string>
+    <string name="exercise_load_external_hint">Le poids soulevé est noté à chaque série.</string>
+    <string name="exercise_muscle_group">Groupe musculaire</string>
+
+    <string name="kind_calisthenics">Callisthénie</string>
+    <string name="kind_gym">Salle</string>
+    <string name="structure_circuit">Circuit</string>
+    <string name="structure_sets">Séries</string>
+    <string name="structure_amrap">AMRAP</string>
+    <string name="structure_circuit_hint">Tour 1 de tous les exercices, puis tour 2… Repos entre les tours.</string>
+    <string name="structure_sets_hint">Toutes les séries d’un exercice (ou d’un superset) avant le suivant. Repos entre les séries.</string>
+    <string name="structure_amrap_hint">Un maximum de tours du circuit dans le temps imparti, sans repos programmé.</string>
+
+    <string name="template_kind">Type</string>
+    <string name="template_structure">Déroulement</string>
+    <string name="template_sets_default">Séries par exercice</string>
+    <string name="template_rest_sets">Repos entre les séries</string>
+    <string name="template_amrap_minutes">Durée</string>
+    <string name="template_amrap_minutes_value">%1$d min</string>
+    <string name="template_per_round">Par tour</string>
+    <string name="template_per_round_value">%1$d par tour</string>
+    <string name="template_target_weight">Charge cible</string>
+    <string name="template_extra_weight">Lest cible</string>
+    <string name="template_last_set_amrap">Dernière série en AMRAP</string>
+    <string name="template_last_set_amrap_hint">Maximum de répétitions propres sur la dernière série</string>
+    <string name="template_superset">Superset avec le suivant</string>
+    <string name="template_superset_hint">Les deux exercices s’enchaînent, repos après la paire</string>
+    <string name="template_superset_short">Superset</string>
+
+    <string name="amrap_short">AMRAP</string>
+    <string name="amrap_title">AMRAP</string>
+    <string name="amrap_explain">Enchaînez les exercices en boucle, un maximum de tours avant la fin du chrono. Validez chaque exercice terminé.</string>
+    <string name="amrap_start">Démarrer le chrono</string>
+    <plurals name="amrap_score">
+        <item quantity="one">Score : %1$d tour + %2$d</item>
+        <item quantity="many">Score : %1$d tours + %2$d</item>
+        <item quantity="other">Score : %1$d tours + %2$d</item>
+    </plurals>
+    <string name="amrap_time_up">Temps écoulé !</string>
+    <string name="amrap_partial_question">Répétitions faites sur « %1$s » dans le tour inachevé ?</string>
+    <string name="amrap_save_finish">Enregistrer et terminer</string>
+    <string name="cd_amrap_remaining">Temps restant : %1$s</string>
+
+    <string name="session_amrap_round">Tour %1$d</string>
+    <string name="session_block_of">Exercice %1$d / %2$d</string>
+    <string name="session_log_amrap">Fait</string>
+    <string name="session_log_warmup">+ Échauffement</string>
+    <string name="cd_remove_warmup">Supprimer l’échauffement %1$s</string>
+    <string name="session_weight">Charge</string>
+    <string name="session_extra_weight">Lest</string>
+    <string name="session_add_extra_weight">+ Ajouter du lest</string>
+    <string name="session_remove_extra_weight">Retirer le lest</string>
+    <string name="session_max_extra">max %1$s</string>
+    <string name="session_max_reps_set">AMRAP : maximum de répétitions propres</string>
+
+    <string name="plates_per_side">Par côté : %1$s</string>
+    <string name="plates_bar_only">Barre seule (%1$s kg)</string>
+    <string name="plates_remainder">(manque %1$s kg par côté)</string>
+    <string name="plates_below_bar">Moins lourd que la barre (%1$s kg)</string>
+
+    <string name="summary_volume">Volume %1$s kg</string>
+    <string name="summary_warmups">Échauffement : %1$s</string>
+    <string name="history_chart_title_weight">Charge max par séance</string>
+    <string name="calendar_next_gym">Prochaine séance salle :</string>
+
+    <string name="deload_suggest_title">Semaine de décharge ?</string>
+    <plurals name="deload_suggest_body">
+        <item quantity="one">Pas de progrès depuis 3 séances sur %1$d exercice. Une semaine plus légère (moins de séries, charges −10 %%) aide à repartir.</item>
+        <item quantity="many">Pas de progrès depuis 3 séances sur %1$d exercices. Une semaine plus légère (moins de séries, charges −10 %%) aide à repartir.</item>
+        <item quantity="other">Pas de progrès depuis 3 séances sur %1$d exercices. Une semaine plus légère (moins de séries, charges −10 %%) aide à repartir.</item>
+    </plurals>
+    <string name="deload_start">Commencer la décharge</string>
+    <string name="deload_not_now">Plus tard</string>
+    <string name="deload_active_title">Semaine de décharge</string>
+    <string name="deload_active_body">Jusqu’au %1$s : environ 60 %% des séries et charges proposées −10 %%.</string>
+    <string name="deload_end">Terminer la décharge</string>
+    <string name="deload_session_hint">Semaine de décharge : séries réduites, charges proposées −10 %</string>
+    <string name="deload_badge">Séance de décharge</string>
+
+    <string name="volume_title">Volume de la semaine</string>
+    <string name="volume_this_week">Cette semaine</string>
+    <string name="volume_week_of">Semaine du %1$s</string>
+    <string name="volume_previous_week">Semaine précédente</string>
+    <string name="volume_next_week">Semaine suivante</string>
+    <string name="volume_by_group">Séries par groupe musculaire</string>
+    <string name="volume_empty">Aucune séance terminée cette semaine.</string>
+    <string name="volume_hint">Séries effectives uniquement (sans échauffement). L’écart compare à la semaine précédente.</string>
+    <string name="volume_reps">%1$d répétitions</string>
+    <string name="volume_tonnage">%1$s kg soulevés</string>
+    <plurals name="volume_sessions">
+        <item quantity="one">%1$d séance</item>
+        <item quantity="many">%1$d séances</item>
+        <item quantity="other">%1$d séances</item>
+    </plurals>
+    <plurals name="volume_sets">
+        <item quantity="one">%1$d série</item>
+        <item quantity="many">%1$d séries</item>
+        <item quantity="other">%1$d séries</item>
+    </plurals>
+
+    <string name="settings_weights">Charges</string>
+    <string name="settings_weight_step">Pas de charge</string>
+    <string name="settings_bar_weight">Poids de la barre</string>
+    <string name="settings_plates">Disques disponibles</string>
+    <string name="settings_plates_hint">Pour le calcul des disques par côté sur les exercices à la barre.</string>
+</resources>

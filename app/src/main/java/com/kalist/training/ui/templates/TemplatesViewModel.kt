@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.kalist.training.R
 import com.kalist.training.data.db.Exercise
+import com.kalist.training.data.db.SessionStructure
+import com.kalist.training.data.db.TrainingKind
 import com.kalist.training.data.db.Template
 import com.kalist.training.data.db.TemplateExercise
 import com.kalist.training.data.db.TemplateSummary
@@ -60,6 +62,10 @@ data class DraftItem(
     val targetMin: Int,
     val targetMax: Int,
     val note: String,
+    /** kg; 0 = none. */
+    val targetWeight: Double = 0.0,
+    val lastSetAmrap: Boolean = false,
+    val supersetWithNext: Boolean = false,
 )
 
 data class TemplateForm(
@@ -69,6 +75,9 @@ data class TemplateForm(
     val rounds: Int = 3,
     val restSeconds: Int = 90,
     val inRotation: Boolean = true,
+    val kind: TrainingKind = TrainingKind.CALISTHENICS,
+    val structure: SessionStructure = SessionStructure.CIRCUIT,
+    val amrapMinutes: Int = 12,
     val items: List<DraftItem> = emptyList(),
     val showNameError: Boolean = false,
     val loaded: Boolean = false,
@@ -88,6 +97,9 @@ class TemplateEditViewModel @Inject constructor(
     private val keys = AtomicLong(1)
     private val _form = MutableStateFlow(TemplateForm())
     val form: StateFlow<TemplateForm> = _form.asStateFlow()
+
+    val weightStep: StateFlow<Double> = settingsRepository.settings.map { it.weightStep }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 2.5)
 
     val pickableExercises: StateFlow<List<Exercise>> =
         exerciseRepository.observeActive().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -111,8 +123,14 @@ class TemplateEditViewModel @Inject constructor(
                     rounds = t.template.rounds,
                     restSeconds = t.template.restSeconds,
                     inRotation = t.template.inRotation,
+                    kind = t.template.kind,
+                    structure = t.template.structure,
+                    amrapMinutes = t.template.amrapMinutes,
                     items = t.sortedItems.map {
-                        DraftItem(keys.getAndIncrement(), it.exercise, it.item.targetSets, it.item.targetMin, it.item.targetMax, it.item.note.orEmpty())
+                        DraftItem(
+                            keys.getAndIncrement(), it.exercise, it.item.targetSets, it.item.targetMin, it.item.targetMax, it.item.note.orEmpty(),
+                            it.item.targetWeight ?: 0.0, it.item.lastSetAmrap, it.item.supersetWithNext,
+                        )
                     },
                     loaded = true,
                 )
@@ -166,6 +184,9 @@ class TemplateEditViewModel @Inject constructor(
                     rounds = f.rounds,
                     restSeconds = f.restSeconds,
                     inRotation = f.inRotation,
+                    kind = f.kind,
+                    structure = f.structure,
+                    amrapMinutes = f.amrapMinutes,
                 ),
                 f.items.map {
                     TemplateExercise(
@@ -176,6 +197,9 @@ class TemplateEditViewModel @Inject constructor(
                         targetMin = minOf(it.targetMin, it.targetMax),
                         targetMax = maxOf(it.targetMin, it.targetMax),
                         note = it.note.trim().ifBlank { null },
+                        targetWeight = it.targetWeight.takeIf { w -> w > 0 },
+                        lastSetAmrap = it.lastSetAmrap && f.structure != SessionStructure.AMRAP,
+                        supersetWithNext = it.supersetWithNext && f.structure == SessionStructure.SETS && it != f.items.last(),
                     )
                 },
             )

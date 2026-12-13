@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.kalist.training.data.db.Equipment
 import com.kalist.training.data.db.Exercise
+import com.kalist.training.data.db.LoadType
+import com.kalist.training.data.db.MuscleGroup
 import com.kalist.training.data.db.TargetType
 import com.kalist.training.data.repo.ExerciseRepository
 import com.kalist.training.data.repo.RemovalResult
@@ -26,17 +28,22 @@ import javax.inject.Inject
 @HiltViewModel
 class ExercisesViewModel @Inject constructor(repository: ExerciseRepository) : ViewModel() {
     private val showArchived = MutableStateFlow(false)
+    private val group = MutableStateFlow<MuscleGroup?>(null)
 
-    val state: StateFlow<ExercisesState> = combine(repository.observeAll(), showArchived) { all, archived ->
+    val state: StateFlow<ExercisesState> = combine(repository.observeAll(), showArchived, group) { all, archived, g ->
+        val shown = all.filter { g == null || it.muscleGroup == g }
         ExercisesState(
-            active = all.filterNot { it.archived },
-            archived = all.filter { it.archived },
+            active = shown.filterNot { it.archived },
+            archived = shown.filter { it.archived },
             showArchived = archived,
             loading = false,
+            groups = all.map { it.muscleGroup }.distinct().sortedBy { it.ordinal },
+            group = g,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExercisesState())
 
     fun toggleArchived() = showArchived.update { !it }
+    fun setGroup(g: MuscleGroup?) { group.value = g }
 }
 
 data class ExercisesState(
@@ -44,6 +51,8 @@ data class ExercisesState(
     val archived: List<Exercise> = emptyList(),
     val showArchived: Boolean = false,
     val loading: Boolean = true,
+    val groups: List<MuscleGroup> = emptyList(),
+    val group: MuscleGroup? = null,
 )
 
 data class ExerciseForm(
@@ -55,6 +64,8 @@ data class ExerciseForm(
     val harderVariant: String = "",
     val equipment: Equipment = Equipment.NONE,
     val archived: Boolean = false,
+    val loadType: LoadType = LoadType.BODYWEIGHT,
+    val muscleGroup: MuscleGroup = MuscleGroup.OTHER,
     val showNameError: Boolean = false,
 ) {
     val isValid get() = name.isNotBlank()
@@ -96,6 +107,8 @@ class ExerciseEditViewModel @Inject constructor(
                     harderVariant = e.harderVariant.orEmpty(),
                     equipment = e.equipment,
                     archived = e.archived,
+                    loadType = e.loadType,
+                    muscleGroup = e.muscleGroup,
                 )
             }
             _usedInSessions.value = repository.isUsedInSessions(exerciseId)
@@ -103,6 +116,12 @@ class ExerciseEditViewModel @Inject constructor(
     }
 
     fun update(transform: (ExerciseForm) -> ExerciseForm) = _form.update(transform)
+
+    /** Gym equipment implies a load in kg (still changeable). */
+    fun setEquipment(equipment: Equipment) = _form.update {
+        val external = equipment in setOf(Equipment.BARBELL, Equipment.DUMBBELL, Equipment.KETTLEBELL, Equipment.MACHINE, Equipment.CABLE)
+        it.copy(equipment = equipment, loadType = if (external) LoadType.EXTERNAL else if (it.equipment != equipment && equipment == Equipment.RINGS) LoadType.BODYWEIGHT else it.loadType)
+    }
 
     fun save() {
         val f = _form.value
@@ -122,6 +141,8 @@ class ExerciseEditViewModel @Inject constructor(
                     harderVariant = f.harderVariant.trim().ifBlank { null },
                     equipment = f.equipment,
                     archived = f.archived,
+                    loadType = f.loadType,
+                    muscleGroup = f.muscleGroup,
                 )
             )
             _events.send(ExerciseEditEvent.Saved)

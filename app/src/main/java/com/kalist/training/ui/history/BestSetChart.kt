@@ -40,7 +40,7 @@ import kotlin.math.abs
 @Composable
 fun BestSetChart(
     entries: List<HistoryEntry>,
-    formatValue: (Int) -> String,
+    formatValue: (Double) -> String,
     description: String,
     modifier: Modifier = Modifier,
 ) {
@@ -58,14 +58,14 @@ fun BestSetChart(
 
     val first = entries.first().date
     val spanDays = ChronoUnit.DAYS.between(first, entries.last().date).coerceAtLeast(1)
-    val maxValue = entries.maxOf { it.best }
-    val yMax = niceMax(maxValue)
-    val bestIndex = entries.indices.maxBy { entries[it].best }
+    val maxValue = entries.maxOf { it.chartValue }
+    val yMax = niceMax(kotlin.math.ceil(maxValue).toInt())
+    val bestIndex = entries.indices.maxBy { entries[it].chartValue }
 
     Column(modifier) {
         val sel = selected
         Text(
-            if (sel != null) "${entries[sel].date.format(dateFormat)} · ${formatValue(entries[sel].best)}" else " ",
+            if (sel != null) "${entries[sel].date.format(dateFormat)} · ${formatValue(entries[sel].chartValue)}" else " ",
             style = MaterialTheme.typography.titleSmall,
         )
         Canvas(
@@ -87,11 +87,11 @@ fun BestSetChart(
             val top = 20.dp.toPx()
             val bottom = size.height - 20.dp.toPx()
             fun x(i: Int) = left + (right - left) * ChronoUnit.DAYS.between(first, entries[i].date) / spanDays.toFloat()
-            fun y(v: Int) = bottom - (bottom - top) * v / yMax.toFloat()
+            fun y(v: Double) = bottom - (bottom - top) * v.toFloat() / yMax.toFloat()
 
             // Recessive grid with y labels (4 steps from 0).
             for (step in 0..4) {
-                val v = yMax * step / 4
+                val v = yMax * step / 4.0
                 val gy = y(v)
                 drawLine(grid, Offset(left, gy), Offset(right, gy), strokeWidth = 1.dp.toPx(),
                     pathEffect = if (step == 0) null else PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
@@ -104,18 +104,18 @@ fun BestSetChart(
             sel?.let { drawLine(grid, Offset(x(it), top), Offset(x(it), bottom), strokeWidth = 1.dp.toPx()) }
 
             val path = Path().apply {
-                entries.indices.forEach { i -> if (i == 0) moveTo(x(i), y(entries[i].best)) else lineTo(x(i), y(entries[i].best)) }
+                entries.indices.forEach { i -> if (i == 0) moveTo(x(i), y(entries[i].chartValue)) else lineTo(x(i), y(entries[i].chartValue)) }
             }
             drawPath(path, line, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             entries.indices.forEach { i ->
-                val c = Offset(x(i), y(entries[i].best))
+                val c = Offset(x(i), y(entries[i].chartValue))
                 val r = if (i == sel) 6.dp.toPx() else 4.dp.toPx()
                 drawCircle(surface, r + 2.dp.toPx(), c)
                 drawCircle(line, r, c)
             }
             // Direct labels: latest and best only.
             setOf(entries.lastIndex, bestIndex).forEach { i ->
-                drawLabel(measurer, formatValue(entries[i].best), valueStyle.copy(color = ink), Offset(x(i), y(entries[i].best) - 8.dp.toPx()), centerBottom = true, clampRight = size.width)
+                drawLabel(measurer, formatValue(entries[i].chartValue), valueStyle.copy(color = ink), Offset(x(i), y(entries[i].chartValue) - 8.dp.toPx()), centerBottom = true, clampRight = size.width)
             }
         }
     }

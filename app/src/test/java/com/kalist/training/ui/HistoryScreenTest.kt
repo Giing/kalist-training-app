@@ -3,6 +3,8 @@ package com.kalist.training.ui
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -68,6 +70,8 @@ class HistoryScreenTest {
     @Test fun historyShowsChartAndSessions() = ActivityScenario.launch(MainActivity::class.java).use {
         waitFor("Exercises")
         compose.onNodeWithText("Exercises").performClick()
+        waitFor("Bench press")
+        compose.onAllNodes(androidx.compose.ui.test.hasScrollAction()).onFirst().performScrollToNode(androidx.compose.ui.test.hasText("Push-ups"))
         waitFor("Push-ups")
         compose.onNodeWithText("Push-ups").performClick()
         compose.onNode(hasContentDescription("History")).performClick()

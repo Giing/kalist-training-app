@@ -15,6 +15,7 @@ import com.kalist.training.ui.settings.DataSection
 import com.kalist.training.ui.settings.SettingsScreen
 import com.kalist.training.ui.templates.TemplateEditScreen
 import com.kalist.training.ui.templates.TemplatesScreen
+import com.kalist.training.ui.volume.VolumeScreen
 
 @Composable
 fun KalistNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
@@ -24,8 +25,10 @@ fun KalistNavHost(navController: NavHostController, modifier: Modifier = Modifie
             CalendarScreen(
                 onOpenActive = { navController.navigate(ActiveSessionRoute(it)) },
                 onOpenSession = { navController.navigate(SessionDetailRoute(it)) },
+                onOpenVolume = { navController.navigate(VolumeRoute) },
             )
         }
+        composable<VolumeRoute> { VolumeScreen(onBack = back) }
         composable<TemplatesRoute> {
             TemplatesScreen(
                 onOpen = { navController.navigate(TemplateEditRoute(it)) },

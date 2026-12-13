@@ -35,6 +35,13 @@ import com.kalist.training.data.db.TargetType
 import com.kalist.training.ui.components.EmptyState
 import com.kalist.training.ui.components.equipmentIcon
 import com.kalist.training.ui.components.equipmentLabel
+import com.kalist.training.ui.components.muscleGroupLabel
+import com.kalist.training.data.db.MuscleGroup
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import com.kalist.training.ui.components.targetTypeLabel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,6 +81,17 @@ fun ExercisesScreen(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(bottom = 96.dp),
         ) {
+            if (state.groups.size > 1) item(key = "filters") {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(selected = state.group == null, onClick = { viewModel.setGroup(null) }, label = { Text(stringResource(R.string.filter_all)) })
+                    state.groups.forEach { g ->
+                        FilterChip(selected = state.group == g, onClick = { viewModel.setGroup(if (state.group == g) null else g) }, label = { Text(muscleGroupLabel(g)) })
+                    }
+                }
+            }
             items(state.active, key = { it.id }) { ExerciseRow(it, onOpen) }
             if (state.showArchived && state.archived.isNotEmpty()) {
                 item(key = "archived-header") {
@@ -96,6 +114,7 @@ private fun ExerciseRow(exercise: Exercise, onOpen: (Long) -> Unit) {
         add(targetTypeLabel(exercise.targetType))
         if (exercise.perSide) add(stringResource(R.string.exercise_per_side_short))
         add(equipmentLabel(exercise.equipment))
+        if (exercise.muscleGroup != MuscleGroup.OTHER) add(muscleGroupLabel(exercise.muscleGroup))
     }.joinToString(" · ")
     ListItem(
         modifier = Modifier.clickable { onOpen(exercise.id) },

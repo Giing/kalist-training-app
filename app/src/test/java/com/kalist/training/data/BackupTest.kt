@@ -49,7 +49,7 @@ class BackupTest {
     private suspend fun populate(db: KalistDatabase) {
         val exercises = ExerciseRepository(db.exerciseDao())
         val templates = TemplateRepository(db.templateDao())
-        val sessions = SessionRepository(db, db.sessionDao(), db.templateDao(), clock)
+        val sessions = SessionRepository(db, db.sessionDao(), db.templateDao(), clock, com.kalist.training.testSettings(context))
         val pushups = exercises.save(Exercise(name = "Push-ups"))
         val plank = exercises.save(Exercise(name = "Plank; \"hold\"", targetType = com.kalist.training.data.db.TargetType.TIME))
         val t = templates.save(
@@ -95,6 +95,47 @@ class BackupTest {
         assertThat(snap.setLogs).hasSize(10)
     }
 
+    @Test fun weightsAndWarmupsSurviveARoundTripAndShowInTheJournal() = runTest {
+        val exercises = ExerciseRepository(source.exerciseDao())
+        val templates = TemplateRepository(source.templateDao())
+        val sessions = SessionRepository(source, source.sessionDao(), source.templateDao(), clock, com.kalist.training.testSettings(context))
+        val bench = exercises.save(Exercise(name = "Bench", loadType = com.kalist.training.data.db.LoadType.EXTERNAL))
+        val t = templates.save(
+            Template(name = "Gym", colorArgb = 1, kind = com.kalist.training.data.db.TrainingKind.GYM, structure = com.kalist.training.data.db.SessionStructure.SETS),
+            listOf(TemplateExercise(templateId = 0, exerciseId = bench, position = 0, targetSets = 2, targetMin = 5, targetMax = 8, targetWeight = 60.0, lastSetAmrap = true)),
+        )
+        clock.setDate(LocalDate.of(2026, 1, 20))
+        val id = sessions.startFromTemplate(t)
+        val se = sessions.getWithExercises(id)!!.sortedExercises.single().sessionExercise
+        sessions.logSet(se.id, 1, 10, 40.0, warmup = true)
+        sessions.logSet(se.id, 1, 8, 60.0)
+        sessions.logSet(se.id, 2, 6, 62.5)
+        sessions.finish(id, null, null)
+
+        val json = BackupRepository(source, clock).exportJson()
+        BackupRepository(target, clock).import(json, ImportMode.REPLACE)
+        val a = BackupRepository(source, clock).snapshot()
+        val b = BackupRepository(target, clock).snapshot()
+        assertThat(b.copy(exportedAt = 0)).isEqualTo(a.copy(exportedAt = 0))
+        assertThat(b.setLogs.filter { it.warmup }).hasSize(1)
+        assertThat(b.templateExercises.single { it.exerciseId == bench }.lastSetAmrap).isTrue()
+
+        val row = JournalExporter(source).rows().single { it.exercise == "Bench" }
+        assertThat(row.sets).containsExactly(8, 6).inOrder()
+        assertThat(row.setText(0)).isEqualTo("8 × 60")
+        assertThat(row.setText(1)).isEqualTo("6 × 62.5")
+        assertThat(row.volumeKg).isEqualTo(8 * 60.0 + 6 * 62.5)
+    }
+
+    @Test fun readsVersion1Backups() {
+        val v1 = """{"format":"kalist-backup","version":1,"exportedAt":0,
+            "exercises":[{"id":1,"name":"Push-ups","targetType":"REPS","perSide":false,"equipment":"NONE","archived":false,"createdAt":0}],
+            "templates":[],"templateExercises":[],"sessions":[],"sessionExercises":[],
+            "setLogs":[]}"""
+        val file = BackupRepository(target, clock).parse(v1)
+        assertThat(file.exercises.single().loadType).isEqualTo("BODYWEIGHT")
+    }
+
     @Test fun rejectsInvalidFiles() {
         val repo = BackupRepository(target, clock)
         assertThrows(InvalidBackupException::class.java) { repo.parse("{\"hello\": 1}") }
@@ -110,13 +151,13 @@ class BackupTest {
         assertThat(second.total).isEqualTo(38)
         assertThat(second.best).isEqualTo(9)
         assertThat(JournalExporter.header(rows)).containsExactly(
-            "Date", "Week", "Session", "Exercise", "Variant", "Set 1", "Set 2", "Set 3", "Set 4", "Set 5", "Total", "Best set", "RPE", "Notes",
+            "Date", "Week", "Session", "Exercise", "Variant", "Set 1", "Set 2", "Set 3", "Set 4", "Set 5", "Total", "Best set", "RPE", "Notes", "Volume (kg)",
         ).inOrder()
 
         val csv = ByteArrayOutputStream().also { JournalExporter.writeCsv(rows, it) }.toString(Charsets.UTF_8)
         val lines = csv.removePrefix("﻿").split("\r\n")
         assertThat(lines[0]).startsWith("Date;Week;Session;Exercise;Variant;Set 1")
-        assertThat(lines[1]).isEqualTo("2026-01-05;1;A;Push-ups;Knees;8;7;6;;;21;8;7;\"Good; tired\"")
+        assertThat(lines[1]).isEqualTo("2026-01-05;1;A;Push-ups;Knees;8;7;6;;;21;8;7;\"Good; tired\";")
         assertThat(lines[2]).contains("\"Plank; \"\"hold\"\"\"")
     }
 

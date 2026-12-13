@@ -6,6 +6,8 @@ import com.kalist.training.data.db.Session
 import com.kalist.training.data.db.SessionStatus
 import com.kalist.training.data.db.Template
 import com.kalist.training.data.db.TemplateLastUse
+import com.kalist.training.data.db.TrainingKind
+import com.kalist.training.domain.Deload
 import com.kalist.training.data.repo.SessionRepository
 import com.kalist.training.data.repo.TemplateRepository
 import com.kalist.training.data.settings.SettingsRepository
@@ -41,7 +43,13 @@ data class CalendarUi(
     val templates: List<Template>,
     val suggested: Template?,
     val inProgress: Session?,
+    val suggestedGym: Template? = null,
+    /** Last day of the running deload week. */
+    val deloadUntil: LocalDate? = null,
+    /** Number of stalled exercises when a deload week is suggested, else 0. */
+    val deloadStalled: Int = 0,
 ) {
+    val suggestions: List<Template> get() = listOfNotNull(suggested, suggestedGym)
     val selectedSessions: List<Session> get() = sessionsByDate[selected].orEmpty()
 }
 
@@ -54,7 +62,7 @@ sealed interface CalendarEvent {
 class CalendarViewModel @Inject constructor(
     private val sessions: SessionRepository,
     templateRepository: TemplateRepository,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
     private val clock: Clock,
 ) : ViewModel() {
     private val today get() = LocalDate.now(clock)
@@ -79,11 +87,25 @@ class CalendarViewModel @Inject constructor(
             goal = settings.weeklyGoal,
             streak = WeeklyStats.streakWeeks(dates, today, settings.weeklyGoal),
             templates = templates,
-            suggested = NextTemplate.pick(templates, lastUses),
+            suggested = NextTemplate.pick(templates, lastUses, TrainingKind.CALISTHENICS),
+            suggestedGym = NextTemplate.pick(templates, lastUses, TrainingKind.GYM),
         )
     }
 
-    val ui: StateFlow<CalendarUi?> = combine(month, selected, monthSessions, stats, sessions.observeInProgress()) { m, sel, list, st, running ->
+    private val deload = combine(
+        sessions.observeWorkSets(today.minusWeeks(Deload.WINDOW_WEEKS), today.plusDays(1)),
+        settingsRepository.settings,
+    ) { rows, settings ->
+        val active = Deload.isActive(settings.deloadUntil, today)
+        DeloadState(
+            until = settings.deloadUntil.takeIf { active },
+            stalled = if (active) 0 else Deload.suggestion(rows, today, settings.deloadUntil, settings.deloadDismissedUntil).size,
+        )
+    }
+
+    private val statsAndDeload = combine(stats, deload) { a, b -> a to b }
+
+    val ui: StateFlow<CalendarUi?> = combine(month, selected, monthSessions, statsAndDeload, sessions.observeInProgress()) { m, sel, list, (st, dl), running ->
         CalendarUi(
             month = m,
             today = today,
@@ -96,6 +118,9 @@ class CalendarViewModel @Inject constructor(
             templates = st.templates,
             suggested = st.suggested,
             inProgress = running,
+            suggestedGym = st.suggestedGym,
+            deloadUntil = dl.until,
+            deloadStalled = dl.stalled,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -122,7 +147,15 @@ class CalendarViewModel @Inject constructor(
     fun unskip(session: Session) = viewModelScope.launch { sessions.setStatus(session.id, SessionStatus.PLANNED) }
     fun delete(session: Session) = viewModelScope.launch { sessions.delete(session.id) }
 
-    private data class Stats(val thisWeek: Int, val goal: Int, val streak: Int, val templates: List<Template>, val suggested: Template?)
+    /** A deload week runs 7 days from today. */
+    fun startDeload() = viewModelScope.launch { settingsRepository.startDeload(today.plusDays(6)) }
+    fun dismissDeload() = viewModelScope.launch { settingsRepository.dismissDeload(today.plusWeeks(2)) }
+    fun endDeload() = viewModelScope.launch { settingsRepository.endDeload(today) }
+
+    private data class Stats(
+        val thisWeek: Int, val goal: Int, val streak: Int, val templates: List<Template>, val suggested: Template?, val suggestedGym: Template?,
+    )
+    private data class DeloadState(val until: LocalDate?, val stalled: Int)
 
     companion object {
         /** Six full weeks (Monday first) covering the month. */

@@ -19,4 +19,14 @@ object Prefill {
      */
     fun value(logged: Int?, previousValues: List<Int>, setIndex: Int, targetMin: Int): Int =
         logged ?: previousValues.getOrNull(setIndex - 1) ?: previousValues.lastOrNull() ?: targetMin
+
+    /**
+     * Weight shown in the weight stepper: logged, else the same set last time, else the last set last
+     * time, else the template's target. During a deload week the suggestion is 10 % lighter.
+     */
+    fun weight(logged: Double?, previousWeights: List<Double?>, setIndex: Int, target: Double?, deload: Boolean, step: Double): Double? {
+        if (logged != null) return logged
+        val base = previousWeights.getOrNull(setIndex - 1) ?: previousWeights.lastOrNull { it != null } ?: target ?: return null
+        return if (deload) Weights.roundTo(base * Deload.LOAD_FACTOR, step) else base
+    }
 }

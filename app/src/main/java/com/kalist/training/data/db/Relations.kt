@@ -27,7 +27,10 @@ data class SessionExerciseWithLogs(
     @Relation(parentColumn = "exerciseId", entityColumn = "id") val exercise: Exercise,
     @Relation(parentColumn = "id", entityColumn = "sessionExerciseId") val logs: List<SetLog>,
 ) {
-    val sortedLogs: List<SetLog> get() = logs.sortedBy { it.setIndex }
+    /** Work sets only (warm-ups never count). */
+    val sortedLogs: List<SetLog> get() = logs.filterNot { it.warmup }.sortedBy { it.setIndex }
+    val warmupLogs: List<SetLog> get() = logs.filter { it.warmup }.sortedBy { it.setIndex }
+    fun workLog(setIndex: Int): SetLog? = logs.firstOrNull { !it.warmup && it.setIndex == setIndex }
 }
 
 data class SessionWithExercises(
@@ -39,7 +42,7 @@ data class SessionWithExercises(
 }
 
 /** Best single set for an exercise. */
-data class BestSet(val value: Int, val date: LocalDate)
+data class BestSet(val value: Int, val date: LocalDate, val weight: Double? = null)
 
 /** Last completed date per template, for the next-template rule. */
 data class TemplateLastUse(val templateId: Long, val lastDate: LocalDate)
@@ -51,4 +54,19 @@ data class ExerciseSetRow(
     val variant: String?,
     val setIndex: Int,
     val value: Int,
+    val weight: Double? = null,
+)
+
+/** A work set of a completed session with what the stats need (volume, deload detection). */
+data class WorkSetRow(
+    val sessionId: Long,
+    val date: LocalDate,
+    val exerciseId: Long,
+    val muscleGroup: MuscleGroup,
+    val loadType: LoadType,
+    val targetType: TargetType,
+    val kind: TrainingKind,
+    val deload: Boolean,
+    val value: Int,
+    val weight: Double?,
 )

@@ -60,6 +60,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.automirrored.outlined.TrendingDown
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
@@ -89,6 +93,7 @@ import java.util.Locale
 fun CalendarScreen(
     onOpenActive: (Long) -> Unit,
     onOpenSession: (Long) -> Unit,
+    onOpenVolume: () -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val state by viewModel.ui.collectAsStateWithLifecycle()
@@ -104,6 +109,7 @@ fun CalendarScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.Black) },
                 actions = {
+                    IconButton(onClick = onOpenVolume) { Icon(Icons.Outlined.BarChart, stringResource(R.string.volume_title)) }
                     IconButton(onClick = viewModel::goToToday) { Icon(Icons.Outlined.Today, stringResource(R.string.calendar_today)) }
                 },
             )
@@ -126,6 +132,9 @@ fun CalendarScreen(
         ) {
             ui.inProgress?.let { running ->
                 item(key = "resume") { ResumeBanner(running) { viewModel.open(running) } }
+            }
+            if (ui.deloadUntil != null || ui.deloadStalled > 0) item(key = "deload") {
+                DeloadBanner(ui, onStart = viewModel::startDeload, onDismiss = viewModel::dismissDeload, onEnd = viewModel::endDeload)
             }
             item(key = "stats") { StatsHeader(ui) }
             item(key = "grid") {
@@ -177,7 +186,7 @@ fun CalendarScreen(
                 title = stringResource(R.string.start_session),
                 confirmLabel = stringResource(R.string.start_go),
                 templates = ui.templates,
-                suggested = ui.suggested,
+                suggested = ui.suggestions,
                 hint = null,
                 onConfirm = { viewModel.startNew(it.id); startDialog = false },
                 onDismiss = { startDialog = false },
@@ -189,7 +198,7 @@ fun CalendarScreen(
                 title = stringResource(R.string.calendar_plan_title, date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))),
                 confirmLabel = stringResource(R.string.calendar_plan),
                 templates = ui.templates,
-                suggested = ui.suggested,
+                suggested = ui.suggestions,
                 hint = stringResource(R.string.calendar_running_reminder),
                 onConfirm = { viewModel.plan(it.id, date); planFor = null },
                 onDismiss = { planFor = null },
@@ -239,9 +248,12 @@ private fun StatsHeader(ui: CalendarUi) {
                 Text(pluralStringResource(R.plurals.calendar_streak_weeks, ui.streakWeeks), style = MaterialTheme.typography.labelMedium)
             }
         }
-        ui.suggested?.let { next ->
+        listOfNotNull(
+            ui.suggested?.let { R.string.calendar_next_suggestion to it },
+            ui.suggestedGym?.let { R.string.calendar_next_gym to it },
+        ).forEach { (label, next) ->
             Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.calendar_next_suggestion), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.size(10.dp).background(Color(next.colorArgb), CircleShape))
                 Spacer(Modifier.width(6.dp))
@@ -426,17 +438,17 @@ private fun TemplatePickerDialog(
     title: String,
     confirmLabel: String,
     templates: List<Template>,
-    suggested: Template?,
+    suggested: List<Template>,
     hint: String?,
     onConfirm: (Template) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var selectedId by rememberSaveable { mutableStateOf(suggested?.id ?: templates.firstOrNull()?.id) }
+    var selectedId by rememberSaveable { mutableStateOf(suggested.firstOrNull()?.id ?: templates.firstOrNull()?.id) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (templates.isEmpty()) Text(stringResource(R.string.start_no_templates))
                 templates.forEach { t ->
                     Row(
@@ -452,7 +464,7 @@ private fun TemplatePickerDialog(
                         Box(Modifier.size(12.dp).background(Color(t.colorArgb), CircleShape))
                         Spacer(Modifier.width(8.dp))
                         Text(t.name, Modifier.weight(1f))
-                        if (t.id == suggested?.id) SuggestionChip(onClick = { selectedId = t.id }, label = { Text(stringResource(R.string.start_suggested)) })
+                        if (suggested.any { it.id == t.id }) SuggestionChip(onClick = { selectedId = t.id }, label = { Text(stringResource(R.string.start_suggested)) })
                     }
                 }
                 hint?.let {
@@ -471,4 +483,35 @@ private fun TemplatePickerDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
+}
+
+@Composable
+private fun DeloadBanner(ui: CalendarUi, onStart: () -> Unit, onDismiss: () -> Unit, onEnd: () -> Unit) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.AutoMirrored.Outlined.TrendingDown, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                Text(
+                    stringResource(if (ui.deloadUntil != null) R.string.deload_active_title else R.string.deload_suggest_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            val until = ui.deloadUntil
+            Text(
+                if (until != null) stringResource(R.string.deload_active_body, until.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
+                else pluralStringResource(R.plurals.deload_suggest_body, ui.deloadStalled, ui.deloadStalled),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                if (until != null) {
+                    TextButton(onClick = onEnd) { Text(stringResource(R.string.deload_end)) }
+                } else {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.deload_not_now)) }
+                    Button(onClick = onStart) { Text(stringResource(R.string.deload_start)) }
+                }
+            }
+        }
+    }
 }

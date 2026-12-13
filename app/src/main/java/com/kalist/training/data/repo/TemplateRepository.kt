@@ -5,6 +5,7 @@ import com.kalist.training.data.db.TemplateDao
 import com.kalist.training.data.db.TemplateExercise
 import com.kalist.training.data.db.TemplateSummary
 import com.kalist.training.data.db.TemplateWithExercises
+import com.kalist.training.data.db.TrainingKind
 import com.kalist.training.domain.NextTemplate
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -28,5 +29,6 @@ class TemplateRepository @Inject constructor(private val dao: TemplateDao) {
         return dao.save(copy, source.sortedItems.map { it.item.copy(id = 0) })
     }
 
-    suspend fun nextTemplate(): Template? = NextTemplate.pick(dao.getAll(), dao.lastUses())
+    suspend fun nextTemplate(kind: TrainingKind = TrainingKind.CALISTHENICS): Template? =
+        NextTemplate.pick(dao.getAll(), dao.lastUses(), kind)
 }

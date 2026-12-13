@@ -36,6 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.FilterChip
+import com.kalist.training.ui.components.formatKgNumber
+import com.kalist.training.data.settings.AppSettings
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -52,7 +55,7 @@ import com.kalist.training.data.settings.ThemeMode
 import com.kalist.training.ui.components.NumberStepper
 import com.kalist.training.ui.theme.isDynamicColorSupported
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -93,6 +96,24 @@ fun SettingsScreen(
                     suffix = stringResource(R.string.unit_seconds_short),
                     compact = true,
                 )
+            }
+
+            HorizontalDivider()
+            SectionTitle(stringResource(R.string.settings_weights))
+            Text(stringResource(R.string.settings_weight_step), style = MaterialTheme.typography.bodyLarge)
+            ChoiceRow(AppSettings.WEIGHT_STEPS, settings.weightStep, viewModel::setWeightStep)
+            Text(stringResource(R.string.settings_bar_weight), style = MaterialTheme.typography.bodyLarge)
+            ChoiceRow(AppSettings.BAR_WEIGHTS, settings.barWeight, viewModel::setBarWeight)
+            Text(stringResource(R.string.settings_plates), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.settings_plates_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppSettings.ALL_PLATES.forEach { plate ->
+                    FilterChip(
+                        selected = plate in settings.plates,
+                        onClick = { viewModel.togglePlate(plate) },
+                        label = { Text(formatKgNumber(plate) + " " + stringResource(R.string.unit_kg)) },
+                    )
+                }
             }
 
             HorizontalDivider()
@@ -199,6 +220,19 @@ private fun LanguageSelector() {
                 },
                 shape = SegmentedButtonDefaults.itemShape(index, options.size),
             ) { Text(stringResource(label)) }
+        }
+    }
+}
+
+@Composable
+private fun ChoiceRow(options: List<Double>, selected: Double, onSelect: (Double) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, option ->
+            SegmentedButton(
+                selected = kotlin.math.abs(option - selected) < 1e-9,
+                onClick = { onSelect(option) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+            ) { Text(formatKgNumber(option) + " " + stringResource(R.string.unit_kg)) }
         }
     }
 }
