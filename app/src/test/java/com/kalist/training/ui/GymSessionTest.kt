@@ -153,6 +153,7 @@ class GymSessionTest {
             clock.advance(Duration.ofHours(1))
         }
         ActivityScenario.launch(MainActivity::class.java).use {
+            compose.openTab("Calendar")
             compose.waitForText("Next gym session:")
             compose.onNode(hasContentDescription("Weekly volume")).performClick()
             compose.waitForText("Legs")

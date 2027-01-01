@@ -1,20 +1,27 @@
 # Kalist training app
 
-Local calisthenics training planner and tracker (Android).
+Local calisthenics/gym training planner and tracker with a food tracker (Android).
 
 ## Project
 
 - Spec: `claude/calisthenics-app-spec.md` (build order in section 10 is done: steps 1–7).
 - Kotlin + Jetpack Compose + Material 3, Hilt, Room (schema in `app/schemas`, migrations in
-  `KalistDatabase.MIGRATIONS`, never destructive), DataStore for settings. No INTERNET permission.
+  `KalistDatabase.MIGRATIONS`, never destructive), DataStore for settings.
+- Network: INTERNET is used only by the food tracker (Open Food Facts lookups in `data/food`,
+  behind the `FoodLookup` interface, faked in tests via `TestFoodModule`). Everything else is offline.
+- Barcode scanner: CameraX + ML Kit bundled model (`ui/food/FoodScanScreen.kt`); typing the code
+  by hand is the fallback (and what UI tests use, since Robolectric has no camera).
 - Strings: French in `res/values*` (default), English in `res/values-en`. Add every new string to both.
 - Packages: `data/db` (entities, DAOs), `data/repo`, `data/backup` (JSON + CSV/XLSX journal),
   `domain` (pure logic: circuit, session steps/supersets/AMRAP, progression, next template,
-  records/e1RM/plates, deload, weekly volume, stats), `ui/<feature>` (incl. `ui/volume`).
-- Room schema v3 (v2→v3 adds gym columns: weights, extra load, warm-ups, kind/structure,
-  AMRAP, supersets, deload). Enums stored by name: new values need no migration.
+  records/e1RM/plates, deload, weekly volume, stats, nutrition, streaks, motivation),
+  `ui/<feature>` (incl. `ui/volume`, `ui/food`, `ui/dashboard`).
+- Home tab = dashboard (streaks, motivational message, today). Settings open from its gear icon.
+- Room schema v4 (v2→v3 gym columns; v3→v4 adds `food` and `food_entry` tables, SQL in
+  `FoodSchemaV4.kt` copied from `4.json`). Enums stored by name: new values need no migration.
+  Diary entries snapshot their nutrition totals, so editing/deleting a food never rewrites history.
 - Seeder: gym exercises/templates added once behind the `seeded_gym_v2` flag, matched by
-  FR/EN name so user data is never duplicated. Backup format VERSION=2 (reads v1).
+  FR/EN name so user data is never duplicated. Backup format VERSION=3 (foods + diary; reads v1/v2).
 
 ## Build and test locally
 

@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_food">Food</string>
+
+    <!-- Meals -->
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_dinner">Dinner</string>
+    <string name="meal_snack">Snacks</string>
+
+    <!-- Food diary -->
+    <string name="food_title">Food diary</string>
+    <string name="food_today">Today</string>
+    <string name="food_yesterday">Yesterday</string>
+    <string name="food_tomorrow">Tomorrow</string>
+    <string name="food_previous_day">Previous day</string>
+    <string name="food_next_day">Next day</string>
+    <string name="food_add">Add food</string>
+    <string name="food_add_short">Add</string>
+    <string name="food_meal_empty">Nothing logged yet</string>
+    <string name="food_copy_previous">Copy yesterday’s %1$s</string>
+    <plurals name="food_copied">
+        <item quantity="one">%d entry copied from the previous day</item>
+        <item quantity="other">%d entries copied from the previous day</item>
+    </plurals>
+    <string name="food_kcal_value">%1$s kcal</string>
+    <string name="food_grams_value">%1$s g</string>
+    <string name="food_macros_line">P %1$s g · C %2$s g · F %3$s g</string>
+    <string name="food_macros_short">P %1$s · C %2$s · F %3$s</string>
+    <string name="food_kcal_progress">%1$s / %2$d kcal</string>
+    <string name="food_kcal_left">%1$s kcal left</string>
+    <string name="food_kcal_over">%1$s kcal over the goal</string>
+    <string name="food_kcal_left_short">kcal left</string>
+    <string name="food_kcal_over_short">kcal over</string>
+    <string name="food_macro_progress">%1$s / %2$d g</string>
+    <string name="food_protein">Protein</string>
+    <string name="food_carbs">Carbs</string>
+    <string name="food_fat">Fat</string>
+    <string name="food_kcal">Calories</string>
+    <string name="food_protein_g">Protein (g)</string>
+    <string name="food_carbs_g">Carbs (g)</string>
+    <string name="food_fat_g">Fat (g)</string>
+    <string name="food_fiber">Fiber</string>
+    <string name="food_sugars">Sugars</string>
+    <string name="food_salt">Salt</string>
+    <string name="food_unit_g">g</string>
+    <string name="food_unit_kcal">kcal</string>
+
+    <!-- Add food -->
+    <string name="food_add_to">Add to %1$s</string>
+    <string name="food_search_hint">Search a food or type a barcode</string>
+    <string name="food_clear_search">Clear search</string>
+    <string name="food_scan_short">Scan</string>
+    <string name="food_create_short">Create</string>
+    <string name="food_quick_short">Quick</string>
+    <string name="food_recent">Recent and favorites</string>
+    <string name="food_recent_empty">Foods you log, scan or create will show up here.</string>
+    <string name="food_my_foods">My foods</string>
+    <string name="food_no_local_match">No saved food matches. Try Open Food Facts below.</string>
+    <string name="food_per_100">%1$s kcal / 100 g</string>
+    <string name="food_per_100_full">Per 100 g: %1$s kcal · %2$s</string>
+    <string name="food_per_100_label">Per 100 g</string>
+    <string name="food_off_title">Open Food Facts</string>
+    <string name="food_off_type_first">Type a food name to search online</string>
+    <string name="food_off_search">Search “%1$s” online</string>
+    <string name="food_off_none">No product found for “%1$s”.</string>
+    <string name="food_off_attribution">Product data from Open Food Facts (openfoodfacts.org), a free and collaborative database, under the Open Database License. Only the barcode or the words searched are sent.</string>
+    <string name="food_incomplete_short">nutrition facts incomplete</string>
+    <string name="food_offline">No internet connection. Your saved foods still work offline.</string>
+    <string name="food_failed">Open Food Facts did not answer. Try again in a moment.</string>
+    <string name="food_retry">Retry</string>
+    <string name="food_quick_add">Quick add</string>
+    <string name="food_quick_add_hint">Log calories and macros directly, without a food.</string>
+    <string name="food_quick_name">Description (optional)</string>
+    <string name="food_quick_added">Added to the diary</string>
+
+    <!-- Scan -->
+    <string name="food_scan">Scan a barcode</string>
+    <string name="food_scan_hint">Point the camera at the barcode of a packaged food. Products are looked up on Open Food Facts and saved on your phone.</string>
+    <string name="food_camera_needed">Camera access is needed to scan barcodes. You can also type the barcode below.</string>
+    <string name="food_camera_allow">Allow camera</string>
+    <string name="food_torch">Flashlight</string>
+    <string name="food_looking_up">Looking up…</string>
+    <string name="food_barcode_manual">Type the barcode</string>
+    <string name="food_barcode">Barcode</string>
+    <string name="food_look_up">Look up</string>
+    <string name="food_barcode_not_found">Product not on Open Food Facts: create it</string>
+    <string name="food_barcode_invalid">Not a valid barcode (8 to 14 digits)</string>
+
+    <!-- Log one food -->
+    <string name="food_entry_add">Log food</string>
+    <string name="food_entry_edit">Edit entry</string>
+    <string name="food_unit_grams">Grams</string>
+    <string name="food_unit_servings">Servings</string>
+    <string name="food_quantity">Quantity</string>
+    <string name="food_servings">Servings</string>
+    <string name="food_serving_is">1 serving = %1$s</string>
+    <string name="food_meal">Meal</string>
+    <string name="food_add_to_diary">Add to diary</string>
+    <string name="food_favorite">Add to favorites</string>
+    <string name="food_unfavorite">Remove from favorites</string>
+    <string name="food_source_off">From Open Food Facts</string>
+    <string name="food_entry_delete_title">Delete this entry?</string>
+    <string name="food_entry_delete_body">It will be removed from the diary of this day.</string>
+
+    <!-- Create / edit food -->
+    <string name="food_new">New food</string>
+    <string name="food_edit">Edit food</string>
+    <string name="food_name">Name</string>
+    <string name="food_brand">Brand (optional)</string>
+    <string name="food_barcode_optional">Barcode (optional)</string>
+    <string name="food_per_100_title">Nutrition facts per 100 g (or 100 ml)</string>
+    <string name="food_kcal_estimated">Left empty: %1$s kcal estimated from the macros</string>
+    <string name="food_serving_title">Serving (optional)</string>
+    <string name="food_serving_grams">Serving size</string>
+    <string name="food_serving_label">Label (e.g. 1 bar)</string>
+    <string name="food_save_and_log">Save and log</string>
+    <string name="food_incomplete_hint">Open Food Facts doesn’t have all the nutrition facts of this product. Check the label and complete them.</string>
+    <string name="food_error_name">A name is required</string>
+    <string name="food_error_barcode">8 to 14 digits</string>
+    <string name="food_error_barcode_taken">Another food already has this barcode</string>
+    <string name="food_error_macros">Protein, carbs and fat add up to more than 100 g</string>
+    <string name="food_error_kcal">Enter the calories (up to 900 kcal per 100 g) or the macros</string>
+    <string name="food_delete_title">Delete this food?</string>
+    <string name="food_delete_body">Diary entries that use it are kept.</string>
+
+    <!-- Goals -->
+    <string name="goals_title">Daily goals</string>
+    <string name="goals_intro">Targets for every day. The dashboard counts a day as “on target” when you hit them.</string>
+    <string name="goals_macro_kcal">Your macro goals add up to %1$d kcal (protein and carbs 4 kcal/g, fat 9 kcal/g).</string>
+    <string name="goals_split_title">Split calories into macros</string>
+    <string name="goals_split_hint" formatted="false">Sets protein, carbs and fat from the calorie goal (percent of calories).</string>
+    <string name="goals_split_balanced">Balanced %1$d/%2$d/%3$d</string>
+    <string name="goals_split_high_protein">High protein %1$d/%2$d/%3$d</string>
+    <string name="goals_split_low_carb">Low carb %1$d/%2$d/%3$d</string>
+    <string name="goals_on_target_rule" formatted="false">On target: calories within ±10 % of the goal and at least 90 % of the protein goal.</string>
+    <string name="settings_nutrition">Nutrition</string>
+    <string name="settings_nutrition_summary">%1$d kcal · P %2$d g · C %3$d g · F %4$d g</string>
+
+    <!-- Dashboard -->
+    <string name="dash_greeting_morning">Good morning</string>
+    <string name="dash_greeting_afternoon">Good afternoon</string>
+    <string name="dash_greeting_evening">Good evening</string>
+    <string name="dash_streak_training">Training goal</string>
+    <string name="dash_streak_logging">Food logged</string>
+    <string name="dash_streak_on_target">On target</string>
+    <plurals name="dash_weeks">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
+    <plurals name="dash_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <string name="dash_best">Best: %1$d</string>
+    <string name="dash_streak_log_today">Log today to keep it</string>
+    <string name="dash_last_7_days">Last 7 days</string>
+    <string name="dash_legend_trained">Trained</string>
+    <string name="dash_legend_logged">Food logged</string>
+    <string name="dash_legend_on_target">On target</string>
+    <string name="dash_training_today">Training</string>
+    <string name="dash_done_today">Done today. Well done!</string>
+    <string name="dash_planned_today">Planned for today</string>
+    <string name="dash_suggested">Next in your rotation:</string>
+    <string name="dash_no_template">Create a template to get suggestions.</string>
+    <string name="dash_start">Start</string>
+    <string name="dash_view">View</string>
+    <string name="dash_nutrition_today">Today’s nutrition</string>
+    <string name="dash_log_food">Log food</string>
+    <string name="dash_quote_title">Thought of the day</string>
+
+    <!-- Motivational messages -->
+    <plurals name="motiv_logging_milestone">
+        <item quantity="one">%d day of logging in a row. Great start!</item>
+        <item quantity="other">%d days of logging in a row! Consistency pays off.</item>
+    </plurals>
+    <string name="motiv_trained_today">Session done! That’s %1$d of %2$d this week.</string>
+    <string name="motiv_weekly_goal_reached">Weekly goal reached! Everything else this week is a bonus.</string>
+    <plurals name="motiv_streak_at_risk">
+        <item quantity="one">Your %d-day logging streak ends tonight unless you log something.</item>
+        <item quantity="other">Your %d-day logging streak ends tonight unless you log something.</item>
+    </plurals>
+    <string name="motiv_protein_left">%1$d g of protein left to reach today’s goal.</string>
+    <plurals name="motiv_on_target">
+        <item quantity="one">%d day on target. Keep it up!</item>
+        <item quantity="other">%d days in a row on target. Keep it up!</item>
+    </plurals>
+    <plurals name="motiv_sessions_left">
+        <item quantity="one">%1$d more session to reach your weekly goal, %2$d days left.</item>
+        <item quantity="other">%1$d more sessions to reach your weekly goal, %2$d days left.</item>
+    </plurals>
+    <plurals name="motiv_come_back">
+        <item quantity="one">%d day since your last session. A short one today?</item>
+        <item quantity="other">%d days since your last session. A short one today counts!</item>
+    </plurals>
+    <plurals name="motiv_training_weeks">
+        <item quantity="one">%d week in a row at your training goal.</item>
+        <item quantity="other">%d weeks in a row at your training goal. Don’t break the chain!</item>
+    </plurals>
+    <string name="motiv_first_step">Welcome! Log your first meal or start your first session today.</string>
+    <string name="motiv_default">Every rep and every meal counts. Make today a good one.</string>
+    <string-array name="motivation_quotes">
+        <item>Strength is built one ordinary day at a time.</item>
+        <item>You don’t have to be extreme, just consistent.</item>
+        <item>The best session is the one you actually do.</item>
+        <item>Progress, not perfection.</item>
+        <item>Small steps every day beat big plans someday.</item>
+        <item>Your future self is watching. Give them something to thank you for.</item>
+        <item>Motivation starts the habit, discipline keeps it.</item>
+        <item>Rest is part of the plan, not a break from it.</item>
+        <item>Eat to fuel the work you want to do.</item>
+        <item>One more rep than last time is still progress.</item>
+        <item>Show up, do the work, go home. Repeat.</item>
+        <item>A bad session is better than no session.</item>
+        <item>The body adapts to what you do often.</item>
+        <item>Protein today, strength tomorrow.</item>
+        <item>You’ve done hard things before. Today is just another one.</item>
+        <item>Good habits are boring. Their results are not.</item>
+        <item>Don’t count the days, make the days count.</item>
+        <item>Slow progress is still progress.</item>
+        <item>Be stronger than your excuses.</item>
+        <item>Consistency turns effort into results.</item>
+    </string-array>
+</resources>

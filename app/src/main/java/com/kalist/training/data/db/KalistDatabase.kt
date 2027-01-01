@@ -7,8 +7,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Exercise::class, Template::class, TemplateExercise::class, Session::class, SessionExercise::class, SetLog::class],
-    version = 3,
+    entities = [Exercise::class, Template::class, TemplateExercise::class, Session::class, SessionExercise::class, SetLog::class, Food::class, FoodEntry::class],
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -16,6 +16,7 @@ abstract class KalistDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao
     abstract fun templateDao(): TemplateDao
     abstract fun sessionDao(): SessionDao
+    abstract fun foodDao(): FoodDao
 
     companion object {
         const val NAME = "kalist.db"
@@ -57,6 +58,13 @@ abstract class KalistDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+        /** Food tracker: two new tables, existing data untouched. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                FOOD_V4_SQL.forEach(db::execSQL)
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
     }
 }

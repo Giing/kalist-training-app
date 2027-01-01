@@ -59,11 +59,16 @@ import com.kalist.training.ui.theme.isDynamicColorSupported
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
+    onBack: (() -> Unit)? = null,
+    onOpenGoals: () -> Unit = {},
     dataSection: @Composable () -> Unit = {},
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(stringResource(R.string.nav_settings)) })
+        TopAppBar(
+            title = { Text(stringResource(R.string.nav_settings)) },
+            navigationIcon = { onBack?.let { com.kalist.training.ui.components.BackButton(it) } },
+        )
         Column(
             Modifier
                 .fillMaxSize()
@@ -96,6 +101,18 @@ fun SettingsScreen(
                     suffix = stringResource(R.string.unit_seconds_short),
                     compact = true,
                 )
+            }
+
+            HorizontalDivider()
+            SectionTitle(stringResource(R.string.settings_nutrition))
+            val g = settings.nutritionGoals
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.settings_nutrition_summary, g.kcal, g.protein, g.carbs, g.fat),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                androidx.compose.material3.TextButton(onClick = onOpenGoals) { Text(stringResource(R.string.action_edit)) }
             }
 
             HorizontalDivider()

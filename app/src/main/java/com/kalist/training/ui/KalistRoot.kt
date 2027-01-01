@@ -7,7 +7,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.ListAlt
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -27,17 +28,19 @@ import com.kalist.training.R
 import com.kalist.training.ui.navigation.CalendarRoute
 import com.kalist.training.ui.navigation.ExercisesRoute
 import com.kalist.training.ui.navigation.KalistNavHost
-import com.kalist.training.ui.navigation.SettingsRoute
+import com.kalist.training.ui.navigation.FoodRoute
+import com.kalist.training.ui.navigation.HomeRoute
 import com.kalist.training.ui.navigation.TemplatesRoute
 import kotlin.reflect.KClass
 
 private data class TopLevel(val route: Any, val routeClass: KClass<*>, @StringRes val label: Int, val icon: ImageVector)
 
 private val topLevels = listOf(
+    TopLevel(HomeRoute, HomeRoute::class, R.string.nav_home, Icons.Outlined.Home),
     TopLevel(CalendarRoute, CalendarRoute::class, R.string.nav_calendar, Icons.Outlined.CalendarMonth),
+    TopLevel(FoodRoute, FoodRoute::class, R.string.nav_food, Icons.Outlined.Restaurant),
     TopLevel(TemplatesRoute, TemplatesRoute::class, R.string.nav_templates, Icons.Outlined.ListAlt),
     TopLevel(ExercisesRoute, ExercisesRoute::class, R.string.nav_exercises, Icons.Outlined.FitnessCenter),
-    TopLevel(SettingsRoute, SettingsRoute::class, R.string.nav_settings, Icons.Outlined.Settings),
 )
 
 @Composable
@@ -63,7 +66,7 @@ fun KalistRoot() {
                                 }
                             },
                             icon = { Icon(item.icon, contentDescription = null) },
-                            label = { Text(stringResource(item.label)) },
+                            label = { Text(stringResource(item.label), maxLines = 1) },
                         )
                     }
                 }

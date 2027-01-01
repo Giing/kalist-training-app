@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.kalist.training.domain.NutritionGoals
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -28,6 +29,12 @@ class SettingsRepository @Inject constructor(
             plates = prefs[PLATES]?.split(';')?.mapNotNull { it.toDoubleOrNull() } ?: AppSettings.DEFAULT_PLATES,
             deloadUntil = prefs[DELOAD_UNTIL]?.let(LocalDate::ofEpochDay),
             deloadDismissedUntil = prefs[DELOAD_DISMISSED_UNTIL]?.let(LocalDate::ofEpochDay),
+            nutritionGoals = NutritionGoals(
+                kcal = prefs[GOAL_KCAL] ?: NutritionGoals.DEFAULT_KCAL,
+                protein = prefs[GOAL_PROTEIN] ?: NutritionGoals.DEFAULT_PROTEIN,
+                carbs = prefs[GOAL_CARBS] ?: NutritionGoals.DEFAULT_CARBS,
+                fat = prefs[GOAL_FAT] ?: NutritionGoals.DEFAULT_FAT,
+            ),
         )
     }
 
@@ -45,6 +52,13 @@ class SettingsRepository @Inject constructor(
     suspend fun endDeload(today: LocalDate) = dataStore.edit { it[DELOAD_UNTIL] = today.minusDays(1).toEpochDay() }
     suspend fun dismissDeload(until: LocalDate) = dataStore.edit { it[DELOAD_DISMISSED_UNTIL] = until.toEpochDay() }
 
+    suspend fun setNutritionGoals(goals: NutritionGoals) = dataStore.edit {
+        it[GOAL_KCAL] = goals.kcal.coerceIn(0, 10_000)
+        it[GOAL_PROTEIN] = goals.protein.coerceIn(0, 1_000)
+        it[GOAL_CARBS] = goals.carbs.coerceIn(0, 1_500)
+        it[GOAL_FAT] = goals.fat.coerceIn(0, 1_000)
+    }
+
     suspend fun clear() = dataStore.edit { it.clear() }
 
     private inline fun <reified E : Enum<E>> String?.toEnum(default: E): E =
@@ -60,5 +74,9 @@ class SettingsRepository @Inject constructor(
         val PLATES = stringPreferencesKey("plates")
         val DELOAD_UNTIL = longPreferencesKey("deload_until")
         val DELOAD_DISMISSED_UNTIL = longPreferencesKey("deload_dismissed_until")
+        val GOAL_KCAL = intPreferencesKey("goal_kcal")
+        val GOAL_PROTEIN = intPreferencesKey("goal_protein")
+        val GOAL_CARBS = intPreferencesKey("goal_carbs")
+        val GOAL_FAT = intPreferencesKey("goal_fat")
     }
 }

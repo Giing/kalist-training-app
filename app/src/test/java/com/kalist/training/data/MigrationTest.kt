@@ -98,7 +98,42 @@ class MigrationTest {
         db.query("SELECT name FROM exercise").use { it.moveToFirst(); assertThat(it.getString(0)).isEqualTo("Push-ups") }
     }
 
+    /** A v3 database (gym update) keeps every row through 3 -> 4; the food tables start empty and usable. */
+    @Test
+    fun migrate3To4KeepsTrainingAndAddsFoodTables() {
+        helper.createDatabase(DB34, 3).apply {
+            execSQL("INSERT INTO exercise (id, name, targetType, perSide, equipment, archived, createdAt, loadType, muscleGroup) VALUES (1, 'Bench press', 'REPS', 0, 'BARBELL', 0, 0, 'EXTERNAL', 'CHEST')")
+            execSQL("INSERT INTO session (id, templateId, templateNameSnapshot, templateColorSnapshot, date, status, roundsSnapshot, restSecondsSnapshot, cursorStep) VALUES (1, NULL, 'Gym A', 0, 20000, 'COMPLETED', 3, 90, 0)")
+            execSQL("INSERT INTO session_exercise (id, sessionId, exerciseId, position, targetSetsSnapshot, targetMinSnapshot, targetMaxSnapshot) VALUES (1, 1, 1, 0, 3, 6, 12)")
+            execSQL("INSERT INTO set_log (id, sessionExerciseId, setIndex, value, completedAt, weight, warmup) VALUES (1, 1, 1, 8, 0, 60.0, 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB34, 4, true, KalistDatabase.MIGRATION_3_4)
+        db.query("SELECT value, weight FROM set_log WHERE id = 1").use {
+            assertThat(it.moveToFirst()).isTrue()
+            assertThat(it.getInt(0)).isEqualTo(8)
+            assertThat(it.getDouble(1)).isEqualTo(60.0)
+        }
+        db.query("SELECT COUNT(*) FROM food").use { it.moveToFirst(); assertThat(it.getInt(0)).isEqualTo(0) }
+        db.execSQL("INSERT INTO food (name, kcal, protein, carbs, fat, source, favorite, archived, createdAt) VALUES ('Rice', 130, 2.7, 28, 0.3, 'CUSTOM', 0, 0, 0)")
+        db.execSQL("INSERT INTO food_entry (date, meal, foodId, nameSnapshot, grams, kcal, protein, carbs, fat, createdAt) VALUES (20000, 'LUNCH', 1, 'Rice', 200, 260, 5.4, 56, 0.6, 0)")
+        db.query("SELECT kcal FROM food_entry").use { it.moveToFirst(); assertThat(it.getDouble(0)).isEqualTo(260.0) }
+    }
+
+    /** Opening a v1 database runs every migration in a row, up to the food tracker. */
+    @Test
+    fun migrate1To4() {
+        helper.createDatabase(DB14, 1).apply {
+            execSQL("INSERT INTO exercise (id, name, targetType, perSide, equipment, archived, createdAt) VALUES (1, 'Push-ups', 'REPS', 0, 'NONE', 0, 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB14, 4, true, *KalistDatabase.MIGRATIONS)
+        db.query("SELECT name FROM exercise").use { it.moveToFirst(); assertThat(it.getString(0)).isEqualTo("Push-ups") }
+    }
+
     private companion object {
+        const val DB34 = "migration-test-34"
+        const val DB14 = "migration-test-14"
         const val DB = "migration-test"
         const val DB3 = "migration-test-3"
         const val DB13 = "migration-test-13"

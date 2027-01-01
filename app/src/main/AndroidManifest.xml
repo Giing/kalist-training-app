@@ -2,8 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- No INTERNET permission on purpose: the app is fully offline. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Only used by the food tracker to look up products on Open Food Facts (barcode or search words). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Barcode scanner. Optional: foods can also be searched or typed in. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".KalistApp"

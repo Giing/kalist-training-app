@@ -2,6 +2,10 @@ package com.kalist.training.data.backup
 
 import com.kalist.training.data.db.Equipment
 import com.kalist.training.data.db.Exercise
+import com.kalist.training.data.db.Food
+import com.kalist.training.data.db.FoodEntry
+import com.kalist.training.data.db.FoodSource
+import com.kalist.training.data.db.Meal
 import com.kalist.training.data.db.LoadType
 import com.kalist.training.data.db.MuscleGroup
 import com.kalist.training.data.db.SessionStructure
@@ -32,10 +36,13 @@ data class BackupFile(
     val sessions: List<SessionDto>,
     val sessionExercises: List<SessionExerciseDto>,
     val setLogs: List<SetLogDto>,
+    /** Version 3. */
+    val foods: List<FoodDto> = emptyList(),
+    val foodEntries: List<FoodEntryDto> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "kalist-backup"
-        const val VERSION = 2
+        const val VERSION = 3
     }
 }
 
@@ -85,6 +92,22 @@ data class SetLogDto(
     val weight: Double? = null, val warmup: Boolean = false,
 )
 
+@Serializable
+data class FoodDto(
+    val id: Long, val name: String, val brand: String? = null, val barcode: String? = null,
+    val kcal: Double, val protein: Double, val carbs: Double, val fat: Double,
+    val fiber: Double? = null, val sugars: Double? = null, val salt: Double? = null,
+    val servingGrams: Double? = null, val servingLabel: String? = null,
+    val source: String = "CUSTOM", val favorite: Boolean = false, val archived: Boolean = false, val createdAt: Long,
+)
+
+@Serializable
+data class FoodEntryDto(
+    val id: Long, val date: String, val meal: String, val foodId: Long? = null,
+    val name: String, val brand: String? = null, val grams: Double,
+    val kcal: Double, val protein: Double, val carbs: Double, val fat: Double, val createdAt: Long,
+)
+
 private inline fun <reified E : Enum<E>> String.toEnumOr(default: E): E = enumValues<E>().firstOrNull { it.name == this } ?: default
 
 fun Exercise.toDto() = ExerciseDto(id, name, description, targetType.name, perSide, easierVariant, harderVariant, equipment.name, archived,
@@ -115,3 +138,12 @@ fun SessionExerciseDto.toEntity() = SessionExercise(id, sessionId, exerciseId, p
 
 fun SetLog.toDto() = SetLogDto(id, sessionExerciseId, setIndex, value, completedAt.toEpochMilli(), weight, warmup)
 fun SetLogDto.toEntity() = SetLog(id, sessionExerciseId, setIndex, value, Instant.ofEpochMilli(completedAt), weight, warmup)
+
+fun Food.toDto() = FoodDto(id, name, brand, barcode, kcal, protein, carbs, fat, fiber, sugars, salt, servingGrams, servingLabel,
+    source.name, favorite, archived, createdAt.toEpochMilli())
+fun FoodDto.toEntity() = Food(id, name, brand, barcode, kcal, protein, carbs, fat, fiber, sugars, salt, servingGrams, servingLabel,
+    source.toEnumOr(FoodSource.CUSTOM), favorite, archived, Instant.ofEpochMilli(createdAt))
+
+fun FoodEntry.toDto() = FoodEntryDto(id, date.toString(), meal.name, foodId, nameSnapshot, brandSnapshot, grams, kcal, protein, carbs, fat, createdAt.toEpochMilli())
+fun FoodEntryDto.toEntity() = FoodEntry(id, LocalDate.parse(date), meal.toEnumOr(Meal.SNACK), foodId, name, brand, grams, kcal, protein, carbs, fat,
+    Instant.ofEpochMilli(createdAt))

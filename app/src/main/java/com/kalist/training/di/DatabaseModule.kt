@@ -3,6 +3,7 @@ package com.kalist.training.di
 import android.content.Context
 import androidx.room.Room
 import com.kalist.training.data.db.ExerciseDao
+import com.kalist.training.data.db.FoodDao
 import com.kalist.training.data.db.KalistDatabase
 import com.kalist.training.data.db.SessionDao
 import com.kalist.training.data.db.TemplateDao
@@ -35,6 +36,7 @@ object DatabaseModule {
     @Provides fun provideExerciseDao(db: KalistDatabase): ExerciseDao = db.exerciseDao()
     @Provides fun provideTemplateDao(db: KalistDatabase): TemplateDao = db.templateDao()
     @Provides fun provideSessionDao(db: KalistDatabase): SessionDao = db.sessionDao()
+    @Provides fun provideFoodDao(db: KalistDatabase): FoodDao = db.foodDao()
 
     @Provides
     @Singleton

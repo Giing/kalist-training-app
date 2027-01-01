@@ -11,7 +11,7 @@ import javax.inject.Singleton
 
 enum class ImportMode { REPLACE, MERGE }
 
-data class ImportResult(val exercises: Int, val templates: Int, val sessions: Int)
+data class ImportResult(val exercises: Int, val templates: Int, val sessions: Int, val foods: Int = 0, val foodEntries: Int = 0)
 
 class InvalidBackupException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
@@ -31,6 +31,8 @@ class BackupRepository @Inject constructor(
             sessions = db.sessionDao().getAll().map { it.toDto() },
             sessionExercises = db.sessionDao().getAllExercises().map { it.toDto() },
             setLogs = db.sessionDao().getAllSets().map { it.toDto() },
+            foods = db.foodDao().getAll().map { it.toDto() },
+            foodEntries = db.foodDao().getAllEntries().map { it.toDto() },
         )
     }
 
@@ -67,7 +69,9 @@ class BackupRepository @Inject constructor(
         file.sessions.forEach { sessionDao.insert(it.toEntity()) }
         sessionDao.insertExercises(file.sessionExercises.map { it.toEntity() })
         sessionDao.insertSets(file.setLogs.map { it.toEntity() })
-        ImportResult(file.exercises.size, file.templates.size, file.sessions.size)
+        db.foodDao().insertAll(file.foods.map { it.toEntity() })
+        db.foodDao().insertEntries(file.foodEntries.map { it.toEntity() })
+        ImportResult(file.exercises.size, file.templates.size, file.sessions.size, file.foods.size, file.foodEntries.size)
     }
 
     /**
@@ -121,8 +125,28 @@ class BackupRepository @Inject constructor(
             }
             newSessions++
         }
-        ImportResult(newExercises, newTemplates, newSessions)
+
+        // Foods: matched by barcode, else by name + brand. Diary entries: by date, meal, name and time.
+        val foodDao = db.foodDao()
+        val existingFoods = foodDao.getAll()
+        val byBarcode = existingFoods.filter { it.barcode != null }.associateBy { it.barcode!! }
+        val byName = existingFoods.associateBy { foodKey(it.name, it.brand) }
+        val foodIds = mutableMapOf<Long, Long>()
+        var newFoods = 0
+        file.foods.forEach { dto ->
+            val match = dto.barcode?.let { byBarcode[it] } ?: byName[foodKey(dto.name, dto.brand)]
+            foodIds[dto.id] = match?.id ?: foodDao.insert(dto.toEntity().copy(id = 0)).also { newFoods++ }
+        }
+        val existingEntries = foodDao.getAllEntries().map { entryKey(it.date.toString(), it.meal.name, it.nameSnapshot, it.createdAt.toEpochMilli()) }.toSet()
+        val newEntries = file.foodEntries
+            .filter { entryKey(it.date, it.meal, it.name, it.createdAt) !in existingEntries }
+            .map { it.toEntity().copy(id = 0, foodId = it.foodId?.let(foodIds::get)) }
+        foodDao.insertEntries(newEntries)
+        ImportResult(newExercises, newTemplates, newSessions, newFoods, newEntries.size)
     }
+
+    private fun foodKey(name: String, brand: String?) = name.trim().lowercase() + "|" + brand.orEmpty().trim().lowercase()
+    private fun entryKey(date: String, meal: String, name: String, createdAt: Long) = "$date|$meal|$name|$createdAt"
 
     /** Deletes all training data. */
     suspend fun clearAll() = db.withTransaction { db.clearAllTables() }

@@ -86,6 +86,7 @@ class HistoryScreenTest {
     @Test fun activeSessionInDarkMode() {
         runBlocking { settings.setThemeMode(ThemeMode.DARK) }
         ActivityScenario.launch(MainActivity::class.java).use {
+            compose.openTab("Calendar")
             waitFor("Start session")
             compose.onNodeWithText("Start session", useUnmergedTree = true).performClick()
             compose.onNodeWithText("Let’s go").performClick()

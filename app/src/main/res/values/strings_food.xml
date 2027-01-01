@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_food">Nutrition</string>
+
+    <!-- Repas -->
+    <string name="meal_breakfast">Petit-déjeuner</string>
+    <string name="meal_lunch">Déjeuner</string>
+    <string name="meal_dinner">Dîner</string>
+    <string name="meal_snack">Collations</string>
+
+    <!-- Journal alimentaire -->
+    <string name="food_title">Journal alimentaire</string>
+    <string name="food_today">Aujourd’hui</string>
+    <string name="food_yesterday">Hier</string>
+    <string name="food_tomorrow">Demain</string>
+    <string name="food_previous_day">Jour précédent</string>
+    <string name="food_next_day">Jour suivant</string>
+    <string name="food_add">Ajouter un aliment</string>
+    <string name="food_add_short">Ajouter</string>
+    <string name="food_meal_empty">Rien de noté pour l’instant</string>
+    <string name="food_copy_previous">Copier « %1$s » d’hier</string>
+    <plurals name="food_copied">
+        <item quantity="one">%d entrée copiée depuis la veille</item>
+        <item quantity="other">%d entrées copiées depuis la veille</item>
+    </plurals>
+    <string name="food_kcal_value">%1$s kcal</string>
+    <string name="food_grams_value">%1$s g</string>
+    <string name="food_macros_line">P %1$s g · G %2$s g · L %3$s g</string>
+    <string name="food_macros_short">P %1$s · G %2$s · L %3$s</string>
+    <string name="food_kcal_progress">%1$s / %2$d kcal</string>
+    <string name="food_kcal_left">Encore %1$s kcal</string>
+    <string name="food_kcal_over">%1$s kcal au-dessus de l’objectif</string>
+    <string name="food_kcal_left_short">kcal restantes</string>
+    <string name="food_kcal_over_short">kcal en trop</string>
+    <string name="food_macro_progress">%1$s / %2$d g</string>
+    <string name="food_protein">Protéines</string>
+    <string name="food_carbs">Glucides</string>
+    <string name="food_fat">Lipides</string>
+    <string name="food_kcal">Calories</string>
+    <string name="food_protein_g">Protéines (g)</string>
+    <string name="food_carbs_g">Glucides (g)</string>
+    <string name="food_fat_g">Lipides (g)</string>
+    <string name="food_fiber">Fibres</string>
+    <string name="food_sugars">Sucres</string>
+    <string name="food_salt">Sel</string>
+    <string name="food_unit_g">g</string>
+    <string name="food_unit_kcal">kcal</string>
+
+    <!-- Ajouter un aliment -->
+    <string name="food_add_to">Ajouter : %1$s</string>
+    <string name="food_search_hint">Chercher un aliment ou taper un code-barres</string>
+    <string name="food_clear_search">Effacer la recherche</string>
+    <string name="food_scan_short">Scanner</string>
+    <string name="food_create_short">Créer</string>
+    <string name="food_quick_short">Rapide</string>
+    <string name="food_recent">Récents et favoris</string>
+    <string name="food_recent_empty">Les aliments notés, scannés ou créés apparaîtront ici.</string>
+    <string name="food_my_foods">Mes aliments</string>
+    <string name="food_no_local_match">Aucun aliment enregistré ne correspond. Essayez Open Food Facts ci-dessous.</string>
+    <string name="food_per_100">%1$s kcal / 100 g</string>
+    <string name="food_per_100_full">Pour 100 g : %1$s kcal · %2$s</string>
+    <string name="food_per_100_label">Pour 100 g</string>
+    <string name="food_off_title">Open Food Facts</string>
+    <string name="food_off_type_first">Tapez un nom d’aliment pour chercher en ligne</string>
+    <string name="food_off_search">Chercher « %1$s » en ligne</string>
+    <string name="food_off_none">Aucun produit trouvé pour « %1$s ».</string>
+    <string name="food_off_attribution">Données produits issues d’Open Food Facts (openfoodfacts.org), base libre et collaborative, sous licence Open Database License. Seul le code-barres ou les mots recherchés sont envoyés.</string>
+    <string name="food_incomplete_short">valeurs nutritionnelles incomplètes</string>
+    <string name="food_offline">Pas de connexion internet. Vos aliments enregistrés restent disponibles hors ligne.</string>
+    <string name="food_failed">Open Food Facts n’a pas répondu. Réessayez dans un instant.</string>
+    <string name="food_retry">Réessayer</string>
+    <string name="food_quick_add">Ajout rapide</string>
+    <string name="food_quick_add_hint">Notez directement les calories et les macros, sans aliment.</string>
+    <string name="food_quick_name">Description (facultatif)</string>
+    <string name="food_quick_added">Ajouté au journal</string>
+
+    <!-- Scanner -->
+    <string name="food_scan">Scanner un code-barres</string>
+    <string name="food_scan_hint">Visez le code-barres d’un produit emballé. Le produit est recherché sur Open Food Facts puis enregistré sur votre téléphone.</string>
+    <string name="food_camera_needed">L’accès à l’appareil photo est nécessaire pour scanner. Vous pouvez aussi taper le code-barres ci-dessous.</string>
+    <string name="food_camera_allow">Autoriser l’appareil photo</string>
+    <string name="food_torch">Lampe torche</string>
+    <string name="food_looking_up">Recherche…</string>
+    <string name="food_barcode_manual">Taper le code-barres</string>
+    <string name="food_barcode">Code-barres</string>
+    <string name="food_look_up">Chercher</string>
+    <string name="food_barcode_not_found">Produit absent d’Open Food Facts : créez-le</string>
+    <string name="food_barcode_invalid">Code-barres invalide (8 à 14 chiffres)</string>
+
+    <!-- Noter un aliment -->
+    <string name="food_entry_add">Noter un aliment</string>
+    <string name="food_entry_edit">Modifier l’entrée</string>
+    <string name="food_unit_grams">Grammes</string>
+    <string name="food_unit_servings">Portions</string>
+    <string name="food_quantity">Quantité</string>
+    <string name="food_servings">Portions</string>
+    <string name="food_serving_is">1 portion = %1$s</string>
+    <string name="food_meal">Repas</string>
+    <string name="food_add_to_diary">Ajouter au journal</string>
+    <string name="food_favorite">Ajouter aux favoris</string>
+    <string name="food_unfavorite">Retirer des favoris</string>
+    <string name="food_source_off">Depuis Open Food Facts</string>
+    <string name="food_entry_delete_title">Supprimer cette entrée ?</string>
+    <string name="food_entry_delete_body">Elle sera retirée du journal de ce jour.</string>
+
+    <!-- Créer / modifier un aliment -->
+    <string name="food_new">Nouvel aliment</string>
+    <string name="food_edit">Modifier l’aliment</string>
+    <string name="food_name">Nom</string>
+    <string name="food_brand">Marque (facultatif)</string>
+    <string name="food_barcode_optional">Code-barres (facultatif)</string>
+    <string name="food_per_100_title">Valeurs nutritionnelles pour 100 g (ou 100 ml)</string>
+    <string name="food_kcal_estimated">Laissé vide : %1$s kcal estimées à partir des macros</string>
+    <string name="food_serving_title">Portion (facultatif)</string>
+    <string name="food_serving_grams">Taille d’une portion</string>
+    <string name="food_serving_label">Libellé (ex. 1 barre)</string>
+    <string name="food_save_and_log">Enregistrer et noter</string>
+    <string name="food_incomplete_hint">Open Food Facts n’a pas toutes les valeurs nutritionnelles de ce produit. Vérifiez l’étiquette et complétez-les.</string>
+    <string name="food_error_name">Le nom est obligatoire</string>
+    <string name="food_error_barcode">8 à 14 chiffres</string>
+    <string name="food_error_barcode_taken">Un autre aliment a déjà ce code-barres</string>
+    <string name="food_error_macros">Protéines, glucides et lipides dépassent 100 g au total</string>
+    <string name="food_error_kcal">Saisissez les calories (900 kcal max pour 100 g) ou les macros</string>
+    <string name="food_delete_title">Supprimer cet aliment ?</string>
+    <string name="food_delete_body">Les entrées du journal qui l’utilisent sont conservées.</string>
+
+    <!-- Objectifs -->
+    <string name="goals_title">Objectifs quotidiens</string>
+    <string name="goals_intro">Vos cibles pour chaque jour. Le tableau de bord compte un jour « dans la cible » quand vous les atteignez.</string>
+    <string name="goals_macro_kcal">Vos objectifs de macros représentent %1$d kcal (protéines et glucides 4 kcal/g, lipides 9 kcal/g).</string>
+    <string name="goals_split_title">Répartir les calories en macros</string>
+    <string name="goals_split_hint" formatted="false">Calcule protéines, glucides et lipides à partir de l’objectif calorique (en % des calories).</string>
+    <string name="goals_split_balanced">Équilibré %1$d/%2$d/%3$d</string>
+    <string name="goals_split_high_protein">Riche en protéines %1$d/%2$d/%3$d</string>
+    <string name="goals_split_low_carb">Pauvre en glucides %1$d/%2$d/%3$d</string>
+    <string name="goals_on_target_rule" formatted="false">Dans la cible : calories à ±10 % de l’objectif et au moins 90 % de l’objectif de protéines.</string>
+    <string name="settings_nutrition">Nutrition</string>
+    <string name="settings_nutrition_summary">%1$d kcal · P %2$d g · G %3$d g · L %4$d g</string>
+
+    <!-- Tableau de bord -->
+    <string name="dash_greeting_morning">Bonjour</string>
+    <string name="dash_greeting_afternoon">Bon après-midi</string>
+    <string name="dash_greeting_evening">Bonsoir</string>
+    <string name="dash_streak_training">Objectif d’entraînement</string>
+    <string name="dash_streak_logging">Repas notés</string>
+    <string name="dash_streak_on_target">Dans la cible</string>
+    <plurals name="dash_weeks">
+        <item quantity="one">semaine</item>
+        <item quantity="other">semaines</item>
+    </plurals>
+    <plurals name="dash_days">
+        <item quantity="one">jour</item>
+        <item quantity="other">jours</item>
+    </plurals>
+    <string name="dash_best">Record : %1$d</string>
+    <string name="dash_streak_log_today">Notez aujourd’hui pour la garder</string>
+    <string name="dash_last_7_days">7 derniers jours</string>
+    <string name="dash_legend_trained">Entraîné</string>
+    <string name="dash_legend_logged">Repas notés</string>
+    <string name="dash_legend_on_target">Dans la cible</string>
+    <string name="dash_training_today">Entraînement</string>
+    <string name="dash_done_today">Fait aujourd’hui. Bravo !</string>
+    <string name="dash_planned_today">Prévu aujourd’hui</string>
+    <string name="dash_suggested">Prochain de votre rotation :</string>
+    <string name="dash_no_template">Créez un modèle pour recevoir des suggestions.</string>
+    <string name="dash_start">Démarrer</string>
+    <string name="dash_view">Voir</string>
+    <string name="dash_nutrition_today">Nutrition du jour</string>
+    <string name="dash_log_food">Noter un repas</string>
+    <string name="dash_quote_title">Pensée du jour</string>
+
+    <!-- Messages de motivation -->
+    <plurals name="motiv_logging_milestone">
+        <item quantity="one">%d jour de suivi d’affilée. Beau départ !</item>
+        <item quantity="other">%d jours de suivi d’affilée ! La régularité paie.</item>
+    </plurals>
+    <string name="motiv_trained_today">Séance faite ! Ça fait %1$d sur %2$d cette semaine.</string>
+    <string name="motiv_weekly_goal_reached">Objectif de la semaine atteint ! Tout le reste est du bonus.</string>
+    <plurals name="motiv_streak_at_risk">
+        <item quantity="one">Votre série de %d jour de suivi s’arrête ce soir si vous ne notez rien.</item>
+        <item quantity="other">Votre série de %d jours de suivi s’arrête ce soir si vous ne notez rien.</item>
+    </plurals>
+    <string name="motiv_protein_left">Encore %1$d g de protéines pour atteindre l’objectif du jour.</string>
+    <plurals name="motiv_on_target">
+        <item quantity="one">%d jour dans la cible. Continuez !</item>
+        <item quantity="other">%d jours d’affilée dans la cible. Continuez !</item>
+    </plurals>
+    <plurals name="motiv_sessions_left">
+        <item quantity="one">Encore %1$d séance pour l’objectif de la semaine, il reste %2$d jours.</item>
+        <item quantity="other">Encore %1$d séances pour l’objectif de la semaine, il reste %2$d jours.</item>
+    </plurals>
+    <plurals name="motiv_come_back">
+        <item quantity="one">%d jour depuis la dernière séance. Une courte aujourd’hui ?</item>
+        <item quantity="other">%d jours depuis la dernière séance. Même une courte séance compte !</item>
+    </plurals>
+    <plurals name="motiv_training_weeks">
+        <item quantity="one">%d semaine d’affilée à votre objectif d’entraînement.</item>
+        <item quantity="other">%d semaines d’affilée à votre objectif d’entraînement. Ne cassez pas la chaîne !</item>
+    </plurals>
+    <string name="motiv_first_step">Bienvenue ! Notez votre premier repas ou lancez votre première séance aujourd’hui.</string>
+    <string name="motiv_default">Chaque répétition et chaque repas comptent. Faites de cette journée une bonne journée.</string>
+    <string-array name="motivation_quotes">
+        <item>La force se construit un jour ordinaire après l’autre.</item>
+        <item>Pas besoin d’être extrême, juste régulier.</item>
+        <item>La meilleure séance est celle que vous faites vraiment.</item>
+        <item>Le progrès, pas la perfection.</item>
+        <item>De petits pas chaque jour valent mieux que de grands projets un jour.</item>
+        <item>Votre futur vous regarde. Donnez-lui une raison de vous remercier.</item>
+        <item>La motivation lance l’habitude, la discipline la garde.</item>
+        <item>Le repos fait partie du plan, ce n’est pas une pause.</item>
+        <item>Mangez pour nourrir l’effort que vous voulez fournir.</item>
+        <item>Une répétition de plus que la dernière fois, c’est déjà un progrès.</item>
+        <item>Venir, faire le travail, rentrer. Recommencer.</item>
+        <item>Une mauvaise séance vaut mieux que pas de séance.</item>
+        <item>Le corps s’adapte à ce que vous faites souvent.</item>
+        <item>Des protéines aujourd’hui, de la force demain.</item>
+        <item>Vous avez déjà fait des choses difficiles. Aujourd’hui en est juste une de plus.</item>
+        <item>Les bonnes habitudes sont ennuyeuses. Leurs résultats, non.</item>
+        <item>Ne comptez pas les jours, faites que les jours comptent.</item>
+        <item>Un progrès lent reste un progrès.</item>
+        <item>Soyez plus fort que vos excuses.</item>
+        <item>La régularité transforme l’effort en résultats.</item>
+    </string-array>
+</resources>

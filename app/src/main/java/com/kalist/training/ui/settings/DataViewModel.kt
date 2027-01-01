@@ -57,7 +57,7 @@ class DataViewModel @Inject constructor(
             context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
         } ?: error("Cannot open file")
         val result = backup.import(text, mode)
-        _messages.send(context.getString(R.string.data_import_done, result.exercises, result.templates, result.sessions))
+        _messages.send(context.getString(R.string.data_import_done, result.exercises, result.templates, result.sessions, result.foods, result.foodEntries))
     }
 
     fun exportJournal(uri: Uri, format: JournalFormat) = run(R.string.data_export_done) {

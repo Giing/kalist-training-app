@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import com.kalist.training.TestClock
 import com.kalist.training.data.db.ExerciseDao
+import com.kalist.training.data.db.FoodDao
 import com.kalist.training.data.db.KalistDatabase
 import com.kalist.training.data.db.SessionDao
 import com.kalist.training.data.db.TemplateDao
@@ -34,12 +35,21 @@ object TestDatabaseModule {
     @Provides fun provideExerciseDao(db: KalistDatabase): ExerciseDao = db.exerciseDao()
     @Provides fun provideTemplateDao(db: KalistDatabase): TemplateDao = db.templateDao()
     @Provides fun provideSessionDao(db: KalistDatabase): SessionDao = db.sessionDao()
+    @Provides fun provideFoodDao(db: KalistDatabase): FoodDao = db.foodDao()
 
     @Provides @Singleton fun provideTestClock(): TestClock = TestClock()
     @Provides fun provideClock(clock: TestClock): Clock = clock
 
     @Provides @Singleton @ApplicationScope
     fun provideApplicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+}
+
+/** Open Food Facts is never called from tests. */
+@Module
+@TestInstallIn(components = [SingletonComponent::class], replaces = [FoodModule::class])
+object TestFoodModule {
+    @Provides @Singleton fun provideFake(): com.kalist.training.FakeFoodLookup = com.kalist.training.FakeFoodLookup()
+    @Provides fun provideFoodLookup(fake: com.kalist.training.FakeFoodLookup): com.kalist.training.data.food.FoodLookup = fake
 }
 
 /** A fresh DataStore file per test. */

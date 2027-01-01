@@ -8,14 +8,14 @@
     <string name="data_export_xlsx">Export the journal (Excel .xlsx)</string>
     <string name="data_reset">Reset the app</string>
     <string name="data_reset_title">Erase everything?</string>
-    <string name="data_reset_body">Exercises, templates, sessions and settings will be deleted, then the default exercises and A/B templates will be recreated. Export a backup first.</string>
+    <string name="data_reset_body">Exercises, templates, sessions, foods, food diary and settings will be deleted, then the default exercises and A/B templates will be recreated. Export a backup first.</string>
     <string name="data_reset_confirm">Erase everything</string>
     <string name="data_reset_done">App reset</string>
     <string name="data_import_title">Import the backup</string>
     <string name="data_import_body">Merge adds what is missing without touching your data. Replace erases all current data first.</string>
     <string name="data_import_merge">Merge</string>
     <string name="data_import_replace">Replace</string>
-    <string name="data_import_done">Import done: %1$d exercises, %2$d templates, %3$d sessions added</string>
+    <string name="data_import_done">Import done: %1$d exercises, %2$d templates, %3$d sessions, %4$d foods, %5$d food diary entries added</string>
     <string name="data_export_done">Export done</string>
     <string name="data_invalid_backup">This file is not a valid Kalist backup.</string>
     <string name="data_error">Error: %1$s</string>

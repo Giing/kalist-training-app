@@ -1,5 +1,6 @@
 package com.kalist.training.data.settings
 
+import com.kalist.training.domain.NutritionGoals
 import java.time.LocalDate
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -28,6 +29,8 @@ data class AppSettings(
     val deloadUntil: LocalDate? = null,
     /** The deload suggestion stays hidden until this day. */
     val deloadDismissedUntil: LocalDate? = null,
+    /** Daily calorie and macro targets of the food tracker. */
+    val nutritionGoals: NutritionGoals = NutritionGoals(),
 ) {
     companion object {
         const val DEFAULT_WEEKLY_GOAL = 3

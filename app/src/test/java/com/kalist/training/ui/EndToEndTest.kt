@@ -52,6 +52,12 @@ internal fun ComposeTestRule.waitForDb(condition: () -> Boolean) =
 internal fun ComposeTestRule.waitForText(text: String, substring: Boolean = false) =
     waitUntil(TIMEOUT) { idleMain(); onAllNodesWithText(text, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
+/** Home is the start screen; training screens are one tab away. */
+internal fun ComposeTestRule.openTab(label: String) {
+    waitForText(label)
+    onNodeWithText(label).performClick()
+}
+
 internal fun ComposeTestRule.waitForDescription(text: String) =
     waitUntil(TIMEOUT) { idleMain(); onAllNodes(hasContentDescription(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
@@ -73,6 +79,7 @@ class EndToEndTest {
     }
 
     @Test fun createTimeExerciseAndTemplateThenRunFullSession() = ActivityScenario.launch(MainActivity::class.java).use {
+        compose.openTab("Calendar")
         compose.waitForText("Next template:")
         compose.screenshot("01-calendar-empty")
 
@@ -167,6 +174,7 @@ class ResumeAfterKillTest {
 
     @Test fun resumesWhereItStopped() {
         val first = ActivityScenario.launch(MainActivity::class.java)
+        compose.openTab("Calendar")
         compose.waitForText("Start session")
         compose.onNodeWithText("Start session", useUnmergedTree = true).performClick()
         compose.onNodeWithText("Let’s go").performClick() // template A is suggested
